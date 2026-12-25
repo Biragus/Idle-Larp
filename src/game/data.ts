@@ -338,7 +338,7 @@ export const HUSTLES: Hustle[] = [
     cost: 7.6e34, rate: 3.8e27, lp: 1.1e6,
     tools: [
       { name: 'Knighthood Checkout', blurb: 'Three easy payments.' },
-      { name: 'Crown With Bluetooth', blurb: 'It pairs with the throne.' },
+      { name: 'Crown With Redtooth', blurb: 'It pairs with the throne.' },
       { name: 'Royal Podcast', blurb: 'The queen is the producer.' },
       { name: 'Dukes of Hazard Insurance', blurb: 'They sell both.' },
     ],
@@ -522,7 +522,7 @@ export const HUSTLES: Hustle[] = [
     cost: 1.2e57, rate: 3e47, lp: 2.1e9,
     tools: [
       { name: 'Telepathic Modules', blurb: 'You just think at them.' },
-      { name: 'Masterclass on Mars', blurb: 'Bring your own air.' },
+      { name: 'Misterclass on Mars', blurb: 'Bring your own air.' },
       { name: 'Abduct-a-Friend Discount', blurb: 'Twenty percent off, both ways.' },
       { name: 'Diploma in Binary', blurb: 'It says 1.' },
     ],

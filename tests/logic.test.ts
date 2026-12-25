@@ -234,9 +234,9 @@ test('every price in the game has a short name, not an exponent', () => {
   assert.match(short(1e80), /^100Qt$/);
 });
 
-// Bluetooth, Masterclass, android and tweet are left in on purpose: they are used as everyday words.
+// Android and tweet are left in on purpose: they are used as everyday words.
 test('no real brand is named in anything the player reads', () => {
-  const real = /youtube|myfitnesspal|\bwhoop\b|shopify|\bmeta\b|claude|anthropic|capcut|elevenlabs|vidiq|canva\b|\bprintify|\betsy|midjourney|instagram|calendly|gohighlevel|tradingview|telegram|zapier|n8n|linkedin|kajabi|klarna\b|vercel|supabase|\bstripe|skool|twitter|tiktok|pinterest|fast pass|rolex|rolax|\blambo\b|lamborghini|google|\bapple\b|facebook|amazon|netflix|tesla|disney|openai|chatgpt/i;
+  const real = /youtube|myfitnesspal|\bwhoop\b|shopify|\bmeta\b|claude|anthropic|capcut|elevenlabs|vidiq|canva\b|\bprintify|\betsy|midjourney|instagram|calendly|gohighlevel|tradingview|telegram|zapier|n8n|linkedin|kajabi|klarna\b|vercel|supabase|\bstripe|skool|twitter|tiktok|pinterest|fast pass|bluetooth|masterclass|rolex|rolax|\blambo\b|lamborghini|google|\bapple\b|facebook|amazon|netflix|tesla|disney|openai|chatgpt/i;
   const words: string[] = [...HOUSES, ...ITEMS, ...HUSTLES, ...HUSTLES.flatMap((h) => h.tools)].flatMap((x) => [x.name, x.blurb]);
   words.push(...Object.values(LOOKS).flatMap((x) => [x.title, x.line]));
   assert.deepEqual(words.filter((w) => real.test(w)), []);
