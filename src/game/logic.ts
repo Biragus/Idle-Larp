@@ -1,10 +1,10 @@
 import {
-  COST_GROWTH, HOUSES, HUSTLES, ITEMS, TOOL_COSTS, TOOL_LEVELS, TOOL_LP,
+  COST_GROWTH, FINALE, HOUSES, HUSTLES, ITEMS, TOOL_COSTS, TOOL_LEVELS, TOOL_LP,
   stageOf, type House, type Hustle, type Item, type Stage,
 } from './data.ts';
 
 export type GameState = {
-  version: 1;
+  version: 2;
   money: number;
   /** Earned since the last time you got exposed */
   runEarned: number;
@@ -40,7 +40,7 @@ const CLOUT_UNIT = 1e12;
 
 export function newGame(now: number): GameState {
   return {
-    version: 1, money: 0, runEarned: 0, taps: 0, levels: {}, tools: {}, items: [],
+    version: 2, money: 0, runEarned: 0, taps: 0, levels: {}, tools: {}, items: [],
     house: 0, name: '', clout: 0, exposures: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
   };
 }
@@ -146,7 +146,7 @@ export function buyTool(s: GameState, h: Hustle): GameState {
 }
 
 export function buyItem(s: GameState, i: Item): GameState {
-  if (s.items.includes(i.id) || s.house < i.house || i.cost > s.money) return s;
+  if (s.items.includes(i.id) || s.house < i.house || i.cost > s.money || (i.needs && !s.items.includes(i.needs))) return s;
   return { ...s, money: s.money - i.cost, items: [...s.items, i.id] };
 }
 
@@ -156,8 +156,8 @@ export function buyHouse(s: GameState): GameState {
   return { ...s, money: s.money - h.cost, house: s.house + 1 };
 }
 
-/** You can only be exposed at the very end: the last place of the last stage. */
-export const canExpose = (s: GameState) => s.house === HOUSES.length - 1;
+/** You can only be exposed at the very end. */
+export const canExpose = (s: GameState) => s.items.includes(FINALE);
 
 /** Grows gently: earnings span dozens of zeros, and a restart should be faster, not instant. */
 export const cloutGain = (s: GameState) => Math.max(5, Math.floor(5 * (s.runEarned / (20 * CLOUT_UNIT)) ** 0.07));
@@ -181,13 +181,21 @@ export function bodyStage(s: GameState): 0 | 1 | 2 | 3 {
   return g >= 50 ? 3 : g >= 25 ? 2 : g >= 10 ? 1 : 0;
 }
 
+/** In version 1 these were places 10, 11 and 12. Now they are things to buy, and Downtown (9) is the last place. */
+const V1_PLACES = ['stadium', 'airport', 'statue'];
+
 /** Turns whatever was on disk into a valid state, or null if it is unusable. */
 export function parseSave(raw: string | null, now: number): GameState | null {
   if (!raw) return null;
   try {
     const p = JSON.parse(raw);
-    if (!p || p.version !== 1) return null;
+    if (!p || (p.version !== 1 && p.version !== 2)) return null;
     const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : d);
+    const had: unknown[] = Array.isArray(p.items) ? p.items : [];
+    if (p.version === 1 && num(p.house) > 9) {
+      had.push(...V1_PLACES.slice(0, num(p.house) - 9));
+      p.house = 9;
+    }
     const levels: Record<string, number> = {};
     const tools: Record<string, number> = {};
     for (const h of HUSTLES) {
@@ -195,8 +203,8 @@ export function parseSave(raw: string | null, now: number): GameState | null {
       tools[h.id] = Math.min(h.tools.length, Math.floor(num(p.tools?.[h.id])));
     }
     return {
-      version: 1, money: num(p.money), runEarned: num(p.runEarned), taps: num(p.taps), levels, tools,
-      items: ITEMS.filter((i) => Array.isArray(p.items) && p.items.includes(i.id)).map((i) => i.id),
+      version: 2, money: num(p.money), runEarned: num(p.runEarned), taps: num(p.taps), levels, tools,
+      items: ITEMS.filter((i) => had.includes(i.id)).map((i) => i.id),
       house: Math.min(HOUSES.length - 1, Math.floor(num(p.house))),
       name: cleanName(p.name), clout: num(p.clout), exposures: num(p.exposures), lastSeen: num(p.lastSeen, now),
       bonusLp: num(p.bonusLp), haptics: p.haptics !== false, sound: p.sound !== false, music: p.music !== false,

@@ -60,21 +60,6 @@ export const places = {
     p.rect(17, 58, 1, 6, '#c9cfdb').rect(105, 50, 1, 8, '#c9cfdb').rect(105, 49, 1, 1, '#ff5f7a').poly([[50, 70], [54, 63], [58, 70]], '#48639a');
     return p.outline(OUT);
   },
-  stadium() {
-    const p = scene();
-    p.rect(94, 104, 49, 45, '#aab2c4').oval(118, 103, 24, 9, '#eef2f8').oval(118, 103, 20, 6, '#5b6bd8').oval(118, 105, 15, 3, '#5fc06a').rect(118, 102, 1, 7, '#d6f5c9');
-    for (let x = 97; x < 142; x += 5) p.rect(x, 113, 2, 35, '#7f8aa0');
-    for (const x of [95, 140]) p.rect(x, 88, 2, 14, '#7f8aa0').rect(x - 2, 84, 5, 4, '#fff8d0');
-    return p.outline(OUT);
-  },
-  airport() {
-    const p = scene();
-    p.rect(3, 92, 5, 57, '#d8dde8').rect(3, 92, 1, 57, '#ffffff').poly([[0, 82], [11, 82], [9, 92], [2, 92]], '#22405a').rect(1, 84, 9, 3, '#8fd8f0').rect(0, 80, 12, 2, '#eef2f8').rect(5, 73, 1, 7, '#c9cfdb').rect(5, 72, 1, 1, '#ff5f7a');
-    // a plane coming in
-    p.rect(112, 27, 20, 3, '#ffffff').rect(109, 28, 3, 2, '#ffffff').poly([[128, 27], [133, 20], [133, 27]], '#5b6bd8').poly([[118, 29], [123, 29], [128, 34], [125, 34]], '#aab2c4');
-    for (let x = 113; x < 128; x += 2) p.set(x, 28, '#22405a');
-    return p.outline(OUT);
-  },
 };
 
 /** Ninety metres of you, taking a selfie, in whatever you wear. Same outfits as the player. */
@@ -131,6 +116,21 @@ export const companyIcon = (i) => { const p = new Px(18, 18); building(p, i, 3, 
 const small = (face) => { const o = new Px(face.w >> 1, face.h >> 1); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.set(x, y, face.get(x * 2 + 1, y * 2) ?? face.get(x * 2, y * 2 + 1)); return o; };
 
 export const things = (face) => ({
+  stadium() {
+    const p = scene();
+    p.rect(94, 104, 49, 45, '#aab2c4').oval(118, 103, 24, 9, '#eef2f8').oval(118, 103, 20, 6, '#5b6bd8').oval(118, 105, 15, 3, '#5fc06a').rect(118, 102, 1, 7, '#d6f5c9');
+    for (let x = 97; x < 142; x += 5) p.rect(x, 113, 2, 35, '#7f8aa0');
+    for (const x of [95, 140]) p.rect(x, 88, 2, 14, '#7f8aa0').rect(x - 2, 84, 5, 4, '#fff8d0');
+    return p.outline(OUT);
+  },
+  airport() {
+    const p = scene();
+    p.rect(3, 92, 5, 57, '#d8dde8').rect(3, 92, 1, 57, '#ffffff').poly([[0, 82], [11, 82], [9, 92], [2, 92]], '#22405a').rect(1, 84, 9, 3, '#8fd8f0').rect(0, 80, 12, 2, '#eef2f8').rect(5, 73, 1, 7, '#c9cfdb').rect(5, 72, 1, 1, '#ff5f7a');
+    // a plane coming in
+    p.rect(112, 27, 20, 3, '#ffffff').rect(109, 28, 3, 2, '#ffffff').poly([[128, 27], [133, 20], [133, 27]], '#5b6bd8').poly([[118, 29], [123, 29], [128, 34], [125, 34]], '#aab2c4');
+    for (let x = 113; x < 128; x += 2) p.set(x, 28, '#22405a');
+    return p.outline(OUT);
+  },
   billboard() {
     const p = scene();
     p.rect(105, 176, 2, 8, '#6d6880').rect(125, 176, 2, 8, '#6d6880').rect(100, 143, 32, 34, '#f4efe4').rect(102, 145, 28, 30, '#ff8ac6').rect(102, 163, 28, 12, '#ff6fae');
@@ -254,6 +254,9 @@ export function cars(frame) {
 // ---------------------------------------------------------------- icons, drawn on 18x18
 
 export const icons = (face) => ({
+  stadium: (p) => p.rect(1, 8, 16, 7, '#aab2c4').oval(9, 8, 8, 4, '#eef2f8').oval(9, 8, 6, 3, '#5b6bd8').oval(9, 9, 4, 1, '#5fc06a').rect(3, 12, 2, 3, '#7f8aa0').rect(8, 13, 2, 2, '#7f8aa0').rect(13, 12, 2, 3, '#7f8aa0').rect(2, 1, 3, 2, '#fff8d0').rect(13, 1, 3, 2, '#fff8d0').rect(3, 3, 1, 3, '#7f8aa0').rect(14, 3, 1, 3, '#7f8aa0'),
+  airport: (p) => p.rect(4, 8, 4, 9, '#d8dde8').poly([[1, 3], [10, 3], [8, 8], [3, 8]], '#22405a').rect(2, 4, 8, 2, '#8fd8f0').rect(1, 2, 10, 1, '#eef2f8').rect(10, 12, 7, 2, '#ffffff').poly([[14, 12], [17, 8], [17, 12]], '#5b6bd8').rect(12, 14, 3, 1, '#aab2c4'),
+  statue: (p) => p.rect(5, 14, 9, 3, '#d8dde8').rect(6, 8, 7, 6, GOLD.a).rect(9, 11, 1, 3, GOLD.d).rect(7, 2, 5, 6, GOLD.a).rect(7, 1, 5, 2, GOLD.d).rect(7, 4, 2, 1, OUT).rect(10, 4, 2, 1, OUT).rect(6, 8, 1, 6, GOLD.h).line(5, 9, 3, 6, GOLD.a, 2).rect(3, 3, 2, 3, GOLD.a).rect(2, 1, 3, 3, '#5fd0ff'),
   city: (p) => p.rect(2, 7, 5, 10, '#5f7fb8').rect(7, 2, 5, 15, '#7a6fc0').rect(12, 9, 4, 8, '#5fa0b0').rect(3, 9, 1, 2, '#ffe9a3').rect(5, 12, 1, 2, '#ffe9a3').rect(8, 4, 1, 2, '#ffe9a3').rect(10, 7, 1, 2, '#ffe9a3').rect(8, 10, 1, 2, '#ffe9a3').rect(13, 11, 1, 2, '#ffe9a3'),
   companies: (p) => p.rect(1, 9, 16, 8, '#c9545a').poly([[1, 9], [1, 5], [6, 9]], '#e8888a').poly([[6, 9], [6, 5], [11, 9]], '#e8888a').rect(12, 1, 4, 8, '#8a94a8').rect(12, 3, 4, 1, '#ff6b5e').rect(3, 12, 3, 3, '#fff0b0').rect(8, 12, 3, 3, '#fff0b0').rect(13, 12, 2, 5, OUT),
   billboard: (p) => p.rect(1, 1, 16, 12, '#ff8ac6').stamp(small(face).crop(1, 1, 14, 12), 3, 1).rect(4, 13, 2, 4, '#6d6880').rect(12, 13, 2, 4, '#6d6880'),

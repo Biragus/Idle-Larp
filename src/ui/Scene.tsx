@@ -46,9 +46,9 @@ function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
   return [
     'city_sky',
     ...(has('fireworks') ? [`fireworks_${frame}` as ArtName] : []), ...own('blimp', 'bigjet'),
-    ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'lighthouse'), ...place('stadium', 'airport'), ...own('monorail'),
+    ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'lighthouse'), ...own('stadium', 'airport', 'monorail'),
     ...COMPANIES.flatMap((h, i) => (levelOf(s, h) ? [`co_${i}_${levelOf(s, h) >= TALL ? 1 : 0}` as ArtName] : [])),
-    ...(built('statue') ? [`statue_${outfitOf(has)}` as ArtName, ...own('lasers')] : []),
+    ...(has('statue') ? [`statue_${outfitOf(has)}` as ArtName, ...own('lasers')] : []),
     ...own('dome'), has('taxis') ? 'item_taxis' : `cars_${frame}`,
     ...own('park', 'billboard'), ...place('harbour', 'city'), ...own('yacht', 'bridge', 'cannon'),
   ];

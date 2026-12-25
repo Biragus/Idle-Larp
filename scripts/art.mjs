@@ -362,9 +362,11 @@ const items = {
     p.poly([[122, 156], [141, 156], [138, 175], [125, 175]], '#e9e2d6').rect(121, 154, 21, 3, '#ffffff').rect(135, 158, 3, 16, '#c4bccb');
     return p.outline(OUT);
   },
-  monitor() {
+  monitor() { // turned towards him: the near edge is on the left, the far edge is shorter
     const p = scene();
-    p.rect(20, 108, 21, 17, '#26222f').rect(22, 110, 17, 12, '#12303a').line(23, 119, 28, 116, '#7dff9a').line(28, 116, 32, 117, '#7dff9a').line(32, 117, 37, 111, '#7dff9a').rect(23, 111, 6, 1, '#ffffff').rect(29, 125, 3, 5, '#6d6880').rect(25, 130, 11, 2, '#6d6880');
+    p.poly([[22, 100], [25, 98], [25, 124], [22, 121]], '#4a4458').poly([[25, 98], [39, 102], [39, 121], [25, 124]], '#26222f').poly([[27, 101], [37, 104], [37, 118], [27, 121]], '#12303a');
+    p.line(28, 117, 30, 113, '#7dff9a').line(30, 113, 33, 115, '#7dff9a').line(33, 115, 36, 107, '#7dff9a').line(28, 103, 32, 104, '#ffffff').line(28, 105, 30, 106, '#5fd0ff');
+    p.rect(24, 123, 4, 7, '#6d6880').rect(20, 130, 14, 2, '#6d6880').rect(20, 130, 14, 1, '#9a94b0');
     return p.outline(OUT);
   },
   keyboard() { const p = scene(); p.rect(56, 127, 15, 2, '#26222f'); ['#ff5f7a', '#ffc24a', '#7dff9a', '#5fd0ff', '#b98bff'].forEach((c, i) => p.rect(56 + i * 3, 126, 2, 1, c)); return p.outline(OUT); },
@@ -465,13 +467,12 @@ for (const [k, d] of Object.entries(icons)) save(`icon_${k}`, ic(d), 8);
 const face = head(false, 1, 1, 1, false).crop(80, 74, 28, 32), stuff = city.things(face);
 save('city_sky', city.sky(), S, true);
 {
-  const p = city.sky(), order = ['downtown', 'stadium', 'airport', 'harbour', 'city'], seen = [];
-  for (const id of ['city', 'harbour', 'downtown', 'stadium', 'airport', 'statue']) {
+  const p = city.sky(), order = ['downtown', 'harbour', 'city'], seen = [];
+  for (const id of ['city', 'harbour', 'downtown']) {
     seen.push(id);
     const q = scene().stamp(p, 0, 0);
     for (const k of order) if (seen.includes(k)) q.stamp(city.places[k](), 0, 0);
-    if (id === 'statue') q.stamp(city.statue(3), 0, 0);
-    save(`thumb_${id}`, q.crop(0, id === 'harbour' || id === 'city' ? 108 : 44, W, 100), 2, true);
+    save(`thumb_${id}`, q.crop(0, id === 'downtown' ? 44 : 108, W, 100), 2, true);
   }
 }
 for (const [k, d] of Object.entries(city.places)) save(`place_${k}`, d());

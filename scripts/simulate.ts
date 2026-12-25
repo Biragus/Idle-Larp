@@ -19,7 +19,7 @@ const clock = (t: number) => `day ${1 + Math.floor(t / DAY)} ${String(Math.floor
 let s = L.newGame(0);
 for (let run = 1; run <= 2; run++) {
   console.log(`\nRun ${run}, clout ${s.clout}`);
-  let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0;
+  let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0, finale = false;
   while (!(L.canExpose(s) && s.items.length === ITEMS.length) && t < 90 * DAY) {
     const now = L.income(s) + L.tapValue(s) * TAPS_PER_S;
     s = L.earn(s, now * STEP); t += STEP; played += STEP;
@@ -35,6 +35,7 @@ for (let run = 1; run <= 2; run++) {
       const rate = L.income(s) + L.tapValue(s) * TAPS_PER_S, rich = { ...s, money: Infinity }, lp0 = L.larpPower(s);
       let best: { cost: number; next: L.GameState; score: number } | null = null;
       const consider = (cost: number, next: L.GameState) => {
+        if (next === rich) return;
         const gain = L.income(next) + L.tapValue(next) * TAPS_PER_S - rate, lp = (L.larpPower(next) - lp0) / (h?.lp ?? Infinity);
         const score = cost / Math.max(gain, 1e-9) + cost / rate - (lpOk ? 0 : Math.min(lp, 0.2) * 600);
         if (lpOk && h && score > (h.cost - s.money) / rate) return;
@@ -49,6 +50,7 @@ for (let run = 1; run <= 2; run++) {
       const pick = best as { cost: number; next: L.GameState } | null;
       if (!pick || pick.cost > s.money) break;
       s = { ...pick.next, money: s.money - pick.cost };
+      if (L.canExpose(s) && !finale) { finale = true; console.log(`${clock(t)}  played ${(played / 3600).toFixed(1)}h  golden statue, the end for now`); }
       buys++; longest = Math.max(longest, played - lastBuy); lastBuy = played;
     }
     if (!nonstop && played % SESSION < STEP) {

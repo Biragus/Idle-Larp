@@ -50,7 +50,7 @@ const Expose = memo(function Expose({ onExpose }: { onExpose: () => void }) {
 });
 
 const Row = memo(function Row({ i }: { i: Item }) {
-  const { owned, locked, rich, where } = useGame((s) => ({ where: placeName(HOUSES[i.house], s.name), owned: s.items.includes(i.id), locked: i.house > s.house, rich: s.money >= i.cost }));
+  const { owned, locked, rich, where } = useGame((s) => ({ where: i.needs && s.house >= i.house ? ITEMS.find((x) => x.id === i.needs)!.name : placeName(HOUSES[i.house], s.name), owned: s.items.includes(i.id), locked: i.house > s.house || (!!i.needs && !s.items.includes(i.needs)), rich: s.money >= i.cost }));
   return (
     <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: locked ? 0.75 : 1 }}>
       <Icon name={locked ? 'lock' : i.id} size={38} />

@@ -263,10 +263,10 @@ export const HOUSES: House[] = [
   { id: 'city', stage: 1, name: '{name} City', blurb: 'The last mayor needed the money.', cost: 6e14, lp: 28e3, mult: 14, accent: '#ffb35c' },
   { id: 'harbour', stage: 1, name: 'Harbour District', blurb: 'Your ships. Somebody else\'s containers.', cost: 3e16, lp: 48e3, mult: 20, accent: '#5fd0e0' },
   { id: 'downtown', stage: 1, name: 'Downtown', blurb: 'Forty towers. One name on all of them.', cost: 4e18, lp: 130e3, mult: 30, accent: '#b98bff' },
-  { id: 'stadium', stage: 1, name: 'Stadium Quarter', blurb: 'Eighty thousand seats for a product launch.', cost: 6e20, lp: 280e3, mult: 45, accent: '#8df07c' },
-  { id: 'airport', stage: 1, name: 'Private Airport', blurb: 'The jet has engines now.', cost: 2e23, lp: 640e3, mult: 70, accent: '#9fd8ff' },
-  { id: 'statue', stage: 1, name: 'Golden Statue of You', blurb: 'Ninety metres tall, still taking a selfie.', cost: 1.2e26, lp: 1.5e6, mult: 110, accent: '#ffd84a' },
 ];
+
+/** Owning this ends the game for now: it unlocks getting exposed. Move it when a stage is added. */
+export const FINALE = 'statue';
 
 export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky';
 export type Item = {
@@ -274,6 +274,8 @@ export type Item = {
   cost: number; lp: number;
   /** Index into HOUSES needed first */
   house: number;
+  /** Another item you must own first */
+  needs?: string;
   /** Extra income, 0.05 = +5% */
   income?: number;
   /** Each tap also pays this share of one second of income */
@@ -320,12 +322,15 @@ export const ITEMS: Item[] = [
   { id: 'screen', name: 'Giant Screen', blurb: 'Your morning routine, on loop, for everyone.', kind: 'brand', cost: 1.2e19, lp: 12e3, house: 9, income: 0.3 },
   { id: 'biceps', name: 'Biceps Tower', blurb: 'The lift goes up the vein.', kind: 'landmark', cost: 4e19, lp: 16e3, house: 9, income: 0.3 },
   { id: 'monorail', name: 'Monorail', blurb: 'Goes in a circle. So does the advice.', kind: 'landmark', cost: 1.2e20, lp: 20e3, house: 9, income: 0.3 },
-  { id: 'wheel', name: 'Ferris Wheel of Fortune', blurb: 'You get off exactly where you got on.', kind: 'landmark', cost: 1e21, lp: 28e3, house: 10, income: 0.35 },
-  { id: 'taxis', name: 'Lambo Taxi Fleet', blurb: 'The stranger sold you all of them.', kind: 'brand', cost: 3e21, lp: 34e3, house: 10, tap: 0.15 },
-  { id: 'blimp', name: 'Blimp of Your Head', blurb: 'To scale.', kind: 'sky', cost: 1e22, lp: 42e3, house: 10, income: 0.35 },
-  { id: 'cannon', name: 'Cash Cannon', blurb: 'Fires hourly. Still prop money.', kind: 'brand', cost: 6e23, lp: 60e3, house: 11, income: 0.4 },
-  { id: 'bigjet', name: 'Jet That Actually Flies', blurb: 'You checked twice.', kind: 'sky', cost: 3e24, lp: 75e3, house: 11, income: 0.4 },
-  { id: 'fireworks', name: 'Daily Fireworks', blurb: 'Every day is launch day.', kind: 'sky', cost: 1.5e25, lp: 90e3, house: 11, income: 0.4 },
-  { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 6e26, lp: 150e3, house: 12, income: 0.5 },
-  { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e27, lp: 250e3, house: 12, income: 0.5 },
+  { id: 'stadium', name: 'Your Own Stadium', blurb: 'Eighty thousand seats for a product launch.', kind: 'landmark', cost: 6e20, lp: 60e3, house: 9, income: 2 },
+  { id: 'wheel', name: 'Ferris Wheel of Fortune', blurb: 'You get off exactly where you got on.', kind: 'landmark', cost: 1e21, lp: 28e3, house: 9, income: 0.35 },
+  { id: 'taxis', name: 'Lambo Taxi Fleet', blurb: 'The stranger sold you all of them.', kind: 'brand', cost: 3e21, lp: 34e3, house: 9, tap: 0.15 },
+  { id: 'blimp', name: 'Blimp of Your Head', blurb: 'To scale.', kind: 'sky', cost: 1e22, lp: 42e3, house: 9, income: 0.35 },
+  { id: 'airport', name: 'Private Airport', blurb: 'The jet has engines now.', kind: 'landmark', cost: 2e23, lp: 150e3, house: 9, income: 4 },
+  { id: 'cannon', name: 'Cash Cannon', blurb: 'Fires hourly. Still prop money.', kind: 'brand', cost: 6e23, lp: 60e3, house: 9, income: 0.4 },
+  { id: 'bigjet', name: 'Jet That Actually Flies', blurb: 'You checked twice.', kind: 'sky', cost: 3e24, lp: 75e3, house: 9, income: 0.4 },
+  { id: 'fireworks', name: 'Daily Fireworks', blurb: 'Every day is launch day.', kind: 'sky', cost: 1.5e25, lp: 90e3, house: 9, income: 0.4 },
+  { id: 'statue', name: 'Golden Statue of You', blurb: 'Ninety metres tall, still taking a selfie.', kind: 'landmark', cost: 1.2e26, lp: 400e3, house: 9, income: 8 },
+  { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 6e26, lp: 150e3, house: 9, income: 0.5 },
+  { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e27, lp: 250e3, house: 9, income: 0.5, needs: 'statue' },
 ];
