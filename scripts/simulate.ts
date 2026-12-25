@@ -27,7 +27,7 @@ for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
     s = L.earn(s, now * STEP); t += STEP; played += STEP;
     const h = L.nextHouse(s);
     for (let guard = 0; guard < 40; guard++) {
-      const lpOk = !h || L.larpPower(s) >= h.lp;
+      const lpOk = !h || L.larpPower(s) >= h.lp, missing = L.missingItems(s);
       const moved = L.buyHouse(s);
       if (moved !== s) {
         s = moved;
@@ -36,11 +36,11 @@ for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
       }
       const rate = L.income(s) + L.tapValue(s) * TAPS_PER_S, rich = { ...s, money: Infinity }, lp0 = L.larpPower(s);
       let best: { cost: number; next: L.GameState; score: number } | null = null;
-      const consider = (cost: number, next: L.GameState) => {
+      const consider = (cost: number, next: L.GameState, required = false) => {
         if (next === rich) return;
         const gain = L.income(next) + L.tapValue(next) * TAPS_PER_S - rate, lp = (L.larpPower(next) - lp0) / (h?.lp ?? Infinity);
-        const score = cost / Math.max(gain, 1e-9) + cost / rate - (lpOk ? 0 : Math.min(lp, 0.2) * 600);
-        if (lpOk && h && score > (h.cost - s.money) / rate) return;
+        const score = lpOk && required ? cost / rate : cost / Math.max(gain, 1e-9) + cost / rate - (lpOk ? 0 : Math.min(lp, 0.2) * 600);
+        if (lpOk && !missing && h && score > (h.cost - s.money) / rate) return;
         if (!best || score < best.score) best = { cost, next, score };
       };
       for (const x of STAGES.slice(0, L.stageNow(s) + 1).flatMap((_, i) => L.visibleHustles(s, i as Stage))) {
@@ -48,7 +48,7 @@ for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
         const tool = L.nextTool(s, x);
         if (tool?.unlocked) consider(tool.cost, L.buyTool(rich, x));
       }
-      for (const i of ITEMS) if (!s.items.includes(i.id) && s.house >= i.house) consider(i.cost, L.buyItem(rich, i));
+      for (const i of ITEMS) if (!s.items.includes(i.id) && s.house >= i.house) consider(i.cost, L.buyItem(rich, i), true);
       const pick = best as { cost: number; next: L.GameState } | null;
       if (!pick || pick.cost > s.money) break;
       s = { ...pick.next, money: s.money - pick.cost };

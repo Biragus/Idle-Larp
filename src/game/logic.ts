@@ -156,9 +156,12 @@ export function buyItem(s: GameState, i: Item): GameState {
   return { ...s, money: s.money - i.cost, items: [...s.items, i.id] };
 }
 
+/** Things you could own by now but do not. Moving on takes all of them. */
+export const missingItems = (s: Pick<GameState, 'house' | 'items'>) => ITEMS.filter((i) => i.house <= s.house && !s.items.includes(i.id)).length;
+
 export function buyHouse(s: GameState): GameState {
   const h = nextHouse(s);
-  if (!h || larpPower(s) < h.lp || h.cost > s.money) return s;
+  if (!h || larpPower(s) < h.lp || missingItems(s) > 0 || h.cost > s.money) return s;
   return { ...s, money: s.money - h.cost, house: s.house + 1 };
 }
 

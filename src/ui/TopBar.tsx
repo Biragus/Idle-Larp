@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import { HOUSES } from '../game/data.ts';
 import { cash, short } from '../game/format.ts';
-import { income, larpPower, nextHouse, placeName, type GameState } from '../game/logic.ts';
+import { income, larpPower, missingItems, nextHouse, placeName, type GameState } from '../game/logic.ts';
 import { useGame } from '../store';
 import { Bar, Box, C, T } from './kit';
 
@@ -24,13 +24,13 @@ const RATE = (s: GameState) => cash(income(s));
 const POWER = (s: GameState) => short(larpPower(s));
 
 function Progress() {
-  const { house, lp, name } = useGame((s) => ({ house: s.house, lp: larpPower(s), name: s.name }));
+  const { house, lp, name, missing } = useGame((s) => ({ missing: missingItems(s), house: s.house, lp: larpPower(s), name: s.name }));
   const next = nextHouse({ house });
   return (
     <View style={{ paddingHorizontal: 4, gap: 3 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
         <T size={14} numberOfLines={1} style={{ flex: 1, minWidth: 0 }}>{placeName(HOUSES[house], name)}</T>
-        <T size={14} color={C.dim} style={{ flexShrink: 0 }}>{next ? `${placeName(next, name)}: ${short(Math.min(lp, next.lp))}/${short(next.lp)}` : 'Peak larp'}</T>
+        <T size={14} color={C.dim} style={{ flexShrink: 0 }}>{next ? `${placeName(next, name)}: ${lp >= next.lp && missing ? `${missing} ${missing === 1 ? 'thing' : 'things'} to buy` : `${short(Math.min(lp, next.lp))}/${short(next.lp)}`}` : 'Peak larp'}</T>
       </View>
       <Bar value={next ? lp / next.lp : 1} color={C.larp} />
     </View>

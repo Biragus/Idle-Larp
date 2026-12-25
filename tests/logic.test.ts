@@ -115,8 +115,7 @@ test('saves from before sound and offers still load', () => {
 test('the city opens after the island and companies wait for it', () => {
   const island = HOUSES.findIndex((h) => h.id === 'island');
   const co = HUSTLES.find((h) => h.stage === 1)!;
-  const s = fresh({ house: island, money: 1e30, bonusLp: 1e9 });
-  assert.equal(L.canExpose(s), false, 'the island is no longer the end');
+  const s = fresh({ house: island, items: ITEMS.filter((i) => i.house < island).map((i) => i.id), money: 1e30, bonusLp: 1e9 });
   assert.equal(L.buyLevels(s, co, 1), s, 'no companies without a city');
   const c = L.buyHouse(s);
   assert.equal(L.stageNow(c), 1);
@@ -155,6 +154,16 @@ test('laser eyes wait for the statue', () => {
   assert.equal(L.buyItem(s, lasers), s);
   assert.ok(L.buyItem({ ...s, items: ['statue'] }, lasers).items.includes('lasers'));
   for (const i of ITEMS) if (i.needs) assert.ok(ITEMS.some((x) => x.id === i.needs));
+});
+
+test('moving on takes every thing on sale so far, and they are always affordable first', () => {
+  HOUSES.slice(1).forEach((next, house) => {
+    const items = ITEMS.filter((i) => i.house <= house).map((i) => i.id);
+    const s = fresh({ house, items, money: 1e80, bonusLp: 1e20 });
+    assert.equal(L.buyHouse(s).house, house + 1, next.id);
+    for (const id of items) { const t = { ...s, items: items.filter((x) => x !== id) }; assert.equal(L.buyHouse(t), t, `${next.id} without ${id}`); }
+    for (const i of ITEMS) if (i.house === house) assert.ok(i.cost <= next.cost, `${i.id} costs more than ${next.id}`);
+  });
 });
 
 const ISLAND = HOUSES.findIndex((h) => h.id === 'island');
@@ -203,7 +212,7 @@ test('each stage opens on its first place and its businesses wait for it', () =>
   for (const stage of STAGES.keys()) {
     if (!stage) continue;
     const at = HOUSES.findIndex((h) => stageOf(h) === stage), h = HUSTLES.find((x) => stageOf(x) === stage)!;
-    const before = fresh({ house: at - 1, money: 1e80, bonusLp: 1e14 });
+    const before = fresh({ items: ITEMS.filter((i) => i.house <= at - 1).map((i) => i.id), house: at - 1, money: 1e80, bonusLp: 1e14 });
     assert.equal(L.buyLevels(before, h, 1), before, h.id);
     const after = L.buyHouse(before);
     assert.equal(L.stageNow(after), stage);

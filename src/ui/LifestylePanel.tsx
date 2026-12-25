@@ -3,7 +3,7 @@ import { Image, ScrollView, View } from 'react-native';
 import { ART, type ArtName } from '../art';
 import { HOUSES, ITEMS, STAGES, stageOf, KIND_LABEL, type Item, type ItemKind } from '../game/data.ts';
 import { cash, short } from '../game/format.ts';
-import { buyHouse, buyItem, canExpose, cloutGain, CLOUT_BONUS, FINISHED_TAPS, homeProgress, isComplete, larpPower, nextHouse, placeName, reachedIsland, stageNow } from '../game/logic.ts';
+import { buyHouse, buyItem, canExpose, cloutGain, CLOUT_BONUS, FINISHED_TAPS, homeProgress, isComplete, larpPower, missingItems, nextHouse, placeName, reachedIsland, stageNow } from '../game/logic.ts';
 import { act, feedback, useGame } from '../store';
 import { Bar, Box, Btn, C, Icon, T } from './kit';
 
@@ -15,9 +15,10 @@ const KINDS = [[...HOME, ...BIG], [...BIG, ...HOME], [...BIG, ...HOME], SPACE, S
 const effect = (i: Item) => (i.income ? `+${short(Math.round(i.income * 100))}% income` : `Taps pay +${Math.round((i.tap ?? 0) * 100)}% of $/s`);
 
 const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
-  const { house, lp, rich, name } = useGame((s) => ({ house: s.house, name: s.name, lp: larpPower(s), rich: s.money >= (nextHouse(s)?.cost ?? Infinity) }));
+  const { house, lp, rich, name, missing } = useGame((s) => ({ missing: missingItems(s), house: s.house, name: s.name, lp: larpPower(s), rich: s.money >= (nextHouse(s)?.cost ?? Infinity) }));
   const next = nextHouse({ house });
   if (!next) return null;
+  const locked = lp < next.lp || missing > 0;
   return (
     <Box style={{ gap: 8 }}>
       <Image source={ART[`thumb_${next.id}` as ArtName]} resizeMode="cover" style={{ width: '100%', height: 96 }} />
@@ -27,12 +28,13 @@ const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
           <T size={14} color={C.dim}>{next.blurb}</T>
           <T size={13} color={C.larp}>{`All income x${+(next.mult / HOUSES[house].mult).toFixed(2)}`}</T>
         </View>
-        <Btn label={cash(next.cost)} sub={lp < next.lp ? 'Locked' : stageOf(next) ? (stageOf(next) !== stageOf(HOUSES[house]) ? 'Buy it' : 'Build') : 'Move in'} disabled={lp < next.lp || !rich}
+        <Btn label={cash(next.cost)} sub={locked ? 'Locked' : stageOf(next) ? (stageOf(next) !== stageOf(HOUSES[house]) ? 'Buy it' : 'Build') : 'Move in'} disabled={locked || !rich}
           onPress={() => { if (act(buyHouse)) { feedback('big'); onMove(); } }} />
       </View>
       <View style={{ gap: 3 }}>
         <T size={13} color={C.dim}>{lp < next.lp ? `Needs ${short(next.lp)} Larp Power, you have ${short(lp)}` : 'Your larp is convincing enough'}</T>
         <Bar value={lp / next.lp} color={C.larp} />
+        <T size={13} color={missing ? C.gold : C.dim}>{missing ? `Buy ${missing} more ${missing === 1 ? 'thing' : 'things'} below before you move on` : 'You own everything on offer here'}</T>
       </View>
     </Box>
   );
@@ -87,16 +89,20 @@ const Row = memo(function Row({ i }: { i: Item }) {
 export const LifestylePanel = memo(function LifestylePanel({ onMove, onExpose }: { onMove: () => void; onExpose: () => void }) {
   const { house, items } = useGame((s) => ({ house: s.house, items: s.items }));
   const own = (i: Item) => Number(items.includes(i.id));
+  const order = (i: Item) => (own(i) ? 2 : i.house > house ? 1 : 0);
   const stage = stageNow({ house });
-  // Everything you can reach, plus a peek at what the next place unlocks. Owned things sink,
+  // Everything you can reach, plus a peek at what the next place unlocks. What you can buy comes first and owned things sink,
   // and things from earlier stages only stay while there is still something to buy.
-  const visible = ITEMS.filter((i) => i.house <= house + 1 && (stageOf(HOUSES[i.house]) >= stage || !own(i))).sort((a, b) => own(a) - own(b));
+  const visible = ITEMS.filter((i) => i.house <= house + 1 && (stageOf(HOUSES[i.house]) >= stage || !own(i))).sort((a, b) => order(a) - order(b));
+  // Sections with something to buy come first, so what is missing for the next move is easy to find.
+  const done = (kind: ItemKind) => Number(!visible.some((i) => i.kind === kind && order(i) === 0));
+  const kinds = [...KINDS[stage]].sort((a, b) => done(a) - done(b));
   return (
     <ScrollView contentContainerStyle={{ padding: 10, gap: 8 }}>
       <T size={20}>{STAGES[stage].things}</T>
       <NextHome onMove={onMove} />
       <Expose onExpose={onExpose} />
-      {KINDS[stage].map((kind) => {
+      {kinds.map((kind) => {
         const list = visible.filter((i) => i.kind === kind);
         return list.length > 0 && (
           <View key={kind} style={{ gap: 6 }}>
