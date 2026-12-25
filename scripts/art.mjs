@@ -1,5 +1,6 @@
 // Draws every sprite in the game. `npm run art` rewrites assets/art and src/art.ts.
 import fs from 'node:fs';
+import * as city from './city.mjs';
 import { Px } from './px.mjs';
 
 const W = 144, H = 208, S = 5;      // scene size, export scale
@@ -459,6 +460,27 @@ save('chair_0', woodChair()); save('chair_1', gamingChair());
 for (const fr of [0, 1]) { save(`watch_${fr}`, watch(fr)); save(`flies_${fr}`, flies(fr)); }
 for (const [k, d] of Object.entries(items)) save(`item_${k}`, d());
 for (const [k, d] of Object.entries(icons)) save(`icon_${k}`, ic(d), 8);
+
+// the city: every district's picture shows the ones before it too
+const face = head(false, 1, 1, 1, false).crop(80, 74, 28, 32), stuff = city.things(face);
+save('city_sky', city.sky(), S, true);
+{
+  const p = city.sky(), order = ['downtown', 'stadium', 'airport', 'harbour', 'city'], seen = [];
+  for (const id of ['city', 'harbour', 'downtown', 'stadium', 'airport', 'statue']) {
+    seen.push(id);
+    const q = scene().stamp(p, 0, 0);
+    for (const k of order) if (seen.includes(k)) q.stamp(city.places[k](), 0, 0);
+    if (id === 'statue') q.stamp(city.statue(3), 0, 0);
+    save(`thumb_${id}`, q.crop(0, id === 'harbour' || id === 'city' ? 108 : 44, W, 100), 2, true);
+  }
+}
+for (const [k, d] of Object.entries(city.places)) save(`place_${k}`, d());
+for (let o = 0; o < 4; o++) save(`statue_${o}`, city.statue(o));
+for (let i = 0; i < city.COMPANIES; i++) for (const t of [0, 1]) save(`co_${i}_${t}`, city.company(i, t));
+for (const [k, d] of Object.entries(stuff)) save(`item_${k}`, d());
+for (const fr of [0, 1]) { save(`fireworks_${fr}`, city.fireworks(fr)); save(`cars_${fr}`, city.cars(fr)); }
+['gym', 'drop', 'youtube', 'pod', 'smma', 'trading', 'aiaa', 'course', 'saas', 'circle'].forEach((k, i) => save(`icon_c_${k}`, city.companyIcon(i), 8));
+for (const [k, d] of Object.entries(city.icons(face))) save(`icon_${k}`, ic(d), 8);
 
 // app icon, adaptive icon, splash, favicon
 const hero = () => scene().stamp(person(0, 1, 0), 0, 0).stamp(head(false, 1, 1, 1), 0, 0).crop(74, 70, 40, 40);

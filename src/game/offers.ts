@@ -1,5 +1,5 @@
 // Random good news. The reward is only paid once the player has watched a video ad.
-import { income, nextHouse, type GameState } from './logic.ts';
+import { income, nextHouse, stageNow, type GameState } from './logic.ts';
 
 export type Reward = { kind: 'cash' | 'lp'; amount: number };
 type Story = { icon: string; title: string; text: string };
@@ -13,16 +13,24 @@ export const OFFER_LIFE_S = 60;
 const MIN_CASH = 100;
 const CASH_MINUTES = [5, 10, 15];
 
-const CASH: Story[] = [
+const CASH: Story[][] = [[
   { icon: 'ev_viral', title: 'Your reel went viral', text: 'Two million people watched you point at text.' },
   { icon: 'ev_mail', title: 'Birthday card from grandma', text: 'It is not your birthday. She just believes in you.' },
   { icon: 'ev_deal', title: 'Brand deal in your DMs', text: 'A teeth whitening company thinks you are somebody.' },
-];
-const LP: Story[] = [
+], [
+  { icon: 'ev_viral', title: 'Tourists found your city', text: 'They came for the food. They left with nine mugs.' },
+  { icon: 'ev_mail', title: 'A tax refund. From yourself', text: 'You approved it in record time.' },
+  { icon: 'ev_deal', title: 'Naming rights sold', text: 'The sewer is now sponsored.' },
+]];
+const LP: Story[][] = [[
   { icon: 'ev_mic', title: 'A podcast wants you on', text: 'They need a guest by four. They have asked everyone.' },
   { icon: 'ev_tick', title: 'You got verified', text: 'It costs eight dollars, but nobody has to know.' },
   { icon: 'ev_fan', title: 'Someone recognised you', text: 'They thought you were somebody else. You signed anyway.' },
-];
+], [
+  { icon: 'ev_mic', title: 'You got the keys to the city', text: 'You handed them to yourself, on a stage.' },
+  { icon: 'ev_tick', title: 'Man of the Year', text: 'The magazine is yours. So was the vote.' },
+  { icon: 'ev_fan', title: 'A parade in your honour', text: 'Attendance was mandatory, but still.' },
+]];
 
 const pick = <X,>(list: readonly X[], rng: () => number) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
 
@@ -32,10 +40,10 @@ export function lpReward(nextLp: number, big: boolean): number {
 }
 
 export function rollOffer(s: GameState, rng: () => number = Math.random): Offer {
-  const next = nextHouse(s);
-  if (next && rng() < 0.5) return { ...pick(LP, rng), reward: { kind: 'lp', amount: lpReward(next.lp, rng() < 0.5) } };
+  const next = nextHouse(s), stage = stageNow(s);
+  if (next && rng() < 0.5) return { ...pick(LP[stage], rng), reward: { kind: 'lp', amount: lpReward(next.lp, rng() < 0.5) } };
   const amount = Math.floor(Math.max(MIN_CASH, income(s) * 60 * pick(CASH_MINUTES, rng)));
-  return { ...pick(CASH, rng), reward: { kind: 'cash', amount } };
+  return { ...pick(CASH[stage], rng), reward: { kind: 'cash', amount } };
 }
 
 export function claim(s: GameState, r: Reward): GameState {

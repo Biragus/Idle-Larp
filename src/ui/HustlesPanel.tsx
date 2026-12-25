@@ -1,12 +1,12 @@
 import { memo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { HUSTLES, type Hustle } from '../game/data.ts';
+import { ScrollView, View } from 'react-native';
+import { HUSTLES, STAGES, stageOf, type Hustle, type Stage } from '../game/data.ts';
 import { cash } from '../game/format.ts';
-import { buyLevels, buyTool, levelOf, nextTool, perLevel, quote, toolsOf, visibleHustles, type BuyAmount } from '../game/logic.ts';
+import { buyLevels, buyTool, levelOf, nextTool, perLevel, quote, stageNow, toolsOf, visibleHustles, type BuyAmount } from '../game/logic.ts';
 import { act, feedback, useGame } from '../store';
-import { Box, Btn, C, Icon, T } from './kit';
+import { Box, Btn, C, Choice, Icon, T } from './kit';
 
-const AMOUNTS: BuyAmount[] = [1, 10, 'max'];
+const AMOUNTS: [BuyAmount, string][] = [[1, 'x1'], [10, 'x10'], ['max', 'Max']];
 
 const Row = memo(function Row({ h, amount }: { h: Hustle; amount: BuyAmount }) {
   const v = useGame((s) => {
@@ -56,21 +56,21 @@ const Tools = memo(function Tools({ h }: { h: Hustle }) {
 
 export const HustlesPanel = memo(function HustlesPanel() {
   const [amount, setAmount] = useState<BuyAmount>(1);
-  const shown = HUSTLES.slice(0, useGame((s) => visibleHustles(s).length));
+  const now = useGame(stageNow);
+  const [picked, setPicked] = useState<Stage | null>(null);
+  const stage = picked ?? now;
+  const all = HUSTLES.filter((h) => stageOf(h) === stage);
+  const shown = all.slice(0, useGame((s) => visibleHustles(s, stage).length));
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingTop: 8 }}>
-        <T size={20} style={{ flex: 1 }}>Hustles</T>
-        {AMOUNTS.map((a) => (
-          <Pressable key={a} onPress={() => setAmount(a)} accessibilityRole="button" accessibilityState={{ selected: a === amount }}
-            hitSlop={4} style={{ minWidth: 48, height: 38, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.ink, backgroundColor: a === amount ? C.gold : C.panel }}>
-            <T size={15} color={a === amount ? C.ink : C.dim}>{a === 'max' ? 'Max' : `x${a}`}</T>
-          </Pressable>
-        ))}
+        <T size={20} style={{ flex: 1 }}>{STAGES[stage].hustles}</T>
+        <Choice options={AMOUNTS} value={amount} onPick={setAmount} />
       </View>
       <ScrollView contentContainerStyle={{ padding: 10, gap: 8 }}>
+        {now > 0 && <Choice options={STAGES.slice(0, now + 1).map((x, i): [Stage, string] => [i as Stage, x.hustles]).reverse()} value={stage} onPick={setPicked} />}
         {shown.map((h) => <Row key={h.id} h={h} amount={amount} />)}
-        {shown.length < HUSTLES.length && (
+        {shown.length < all.length && (
           <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: 0.8 }}>
             <Icon name="unknown" size={42} />
             <T size={14} color={C.dim} style={{ flex: 1 }}>{`Start ${shown[shown.length - 1].name} to hear about the next one.`}</T>

@@ -1,23 +1,23 @@
 import { memo, useCallback, useEffect, useRef, useState, type Ref, useImperativeHandle } from 'react';
-import { Animated, Easing, Image, Platform, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Animated, Easing, Image, Platform, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { ART, BOX, SCENE_H, SCENE_W, type ArtName } from '../art';
-import { HOUSES } from '../game/data.ts';
+import { HOUSES, HUSTLES, stageOf } from '../game/data.ts';
 import { cash } from '../game/format.ts';
-import { bodyStage, income, tap, tapValue, type GameState } from '../game/logic.ts';
+import { bodyStage, income, levelOf, placeName, stageNow, tap, tapValue, type GameState } from '../game/logic.ts';
 import { act, feedback, getState, useGame } from '../store';
 import { C, FONT, T } from './kit';
 
-/** When the view is shorter than the room, centre on the desk but never cut off his head. */
-const FOCUS_Y = 124;
-const HEAD_Y = 70;
+/** When the view is shorter than the scene: what to centre on, and the highest thing never to cut off. One per stage. */
+const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }];
 const WEB = Platform.OS === 'web';
 
-/** Sprites for this state, back to front. */
-function layers(s: GameState, frame: 0 | 1): ArtName[] {
+const outfitOf = (has: (id: string) => boolean) => (has('suit') ? 3 : has('quarterzip') ? 2 : has('hoodie') ? 1 : 0);
+
+function roomLayers(s: GameState, frame: 0 | 1): ArtName[] {
   const has = (id: string) => s.items.includes(id);
   const own = (...ids: string[]) => ids.filter(has).map((id) => `item_${id}` as ArtName);
   const body = bodyStage(s);
-  const outfit = has('suit') ? 3 : has('quarterzip') ? 2 : has('hoodie') ? 1 : 0;
+  const outfit = outfitOf(has);
   const face = body < 2 ? 0 : body;
   const flag = (id: string) => (has(id) ? 1 : 0);
   return [
@@ -32,6 +32,41 @@ function layers(s: GameState, frame: 0 | 1): ArtName[] {
     ...own('monitor', 'ringlight'), 'laptop', 'glow',
     ...own('keyboard', 'plunge', 'cash', 'lion'),
   ];
+}
+
+const COMPANIES = HUSTLES.filter((h) => stageOf(h) === 1);
+/** Companies get a taller building at this level. */
+const TALL = 25;
+
+function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const has = (id: string) => s.items.includes(id);
+  const own = (...ids: string[]) => ids.filter(has).map((id) => `item_${id}` as ArtName);
+  const built = (id: string) => s.house >= HOUSES.findIndex((h) => h.id === id);
+  const place = (...ids: string[]) => ids.filter(built).map((id) => `place_${id}` as ArtName);
+  return [
+    'city_sky',
+    ...(has('fireworks') ? [`fireworks_${frame}` as ArtName] : []), ...own('blimp', 'bigjet'),
+    ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'lighthouse'), ...place('stadium', 'airport'), ...own('monorail'),
+    ...COMPANIES.flatMap((h, i) => (levelOf(s, h) ? [`co_${i}_${levelOf(s, h) >= TALL ? 1 : 0}` as ArtName] : [])),
+    ...(built('statue') ? [`statue_${outfitOf(has)}` as ArtName, ...own('lasers')] : []),
+    ...own('dome'), has('taxis') ? 'item_taxis' : `cars_${frame}`,
+    ...own('park', 'billboard'), ...place('harbour', 'city'), ...own('yacht', 'bridge', 'cannon'),
+  ];
+}
+
+/** Sprites for this state, back to front. */
+const layers = (s: GameState, frame: 0 | 1) => (stageNow(s) === 0 ? roomLayers : cityLayers)(s, frame);
+
+/** The name on the welcome sign, shrunk to fit. Sits over place_city. */
+function CitySign({ scale }: { scale: number }) {
+  const text = useGame((s) => (stageNow(s) === 1 ? placeName(HOUSES.find((h) => h.id === 'city')!, s.name) : ''));
+  if (!text) return null;
+  const size = Math.min(8 * scale, (37 * scale) / (text.length * 0.44));
+  return (
+    <View style={{ position: 'absolute', left: 10 * scale, top: 166 * scale, width: 39 * scale, height: 11 * scale, alignItems: 'center', justifyContent: 'center' }}>
+      <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: FONT, fontSize: size, lineHeight: size * 1.05, color: '#ffffff' }}>{text}</Text>
+    </View>
+  );
 }
 
 const Sprite = memo(function Sprite({ name, scale, on }: { name: ArtName; scale: number; on: boolean }) {
@@ -96,6 +131,7 @@ export const Scene = memo(function Scene() {
   const [frame, setFrame] = useState<0 | 1>(0);
   const pops = useRef<PopsRef>(null);
   const working = useGame((s) => income(s) > 0);
+  const stage = useGame(stageNow);
   const hint = useGame((s) => s.taps < 5);
 
   useEffect(() => {
@@ -106,7 +142,7 @@ export const Scene = memo(function Scene() {
 
   const scale = Math.max(box.w / SCENE_W, box.h / SCENE_H);
   const w = SCENE_W * scale, h = SCENE_H * scale;
-  const top = Math.min(0, Math.max(box.h - h, box.h / 2 - FOCUS_Y * scale, -HEAD_Y * scale));
+  const top = Math.min(0, Math.max(box.h - h, box.h / 2 - VIEW[stage].focus * scale, -VIEW[stage].keep * scale));
 
   const grind = useCallback((x: number, y: number) => {
     const text = '+' + cash(tapValue(getState()));
@@ -132,7 +168,7 @@ export const Scene = memo(function Scene() {
 
   return (
     <View
-      testID="scene" role="button" aria-label="Grind on the laptop to earn money"
+      testID="scene" role="button" aria-label={stage ? 'Tap your city to earn money' : 'Grind on the laptop to earn money'}
       {...input}
       style={{ flex: 1, overflow: 'hidden', backgroundColor: C.ink }}
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -140,6 +176,7 @@ export const Scene = memo(function Scene() {
       {box.w > 0 && (
         <View style={{ position: 'absolute', left: (box.w - w) / 2, top, width: w, height: h, pointerEvents: 'none' }}>
           <Room scale={scale} frame={frame} />
+          <CitySign scale={scale} />
         </View>
       )}
       {hint && (

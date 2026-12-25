@@ -1,4 +1,5 @@
-const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'];
+// 'oc' is lower case because "5O" looks like "50" in the pixel font.
+const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qd'];
 
 /** 1234567 -> "1.23M". Rounds down, so a price never looks affordable when it is not. */
 export function short(n: number): string {

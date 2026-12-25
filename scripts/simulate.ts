@@ -1,49 +1,61 @@
-// Plays the game with a sensible greedy bot and prints the pacing. `npm run sim`
+// Plays the game with a sensible greedy bot and prints the pacing.
+//   npm run sim            someone who plays ten minutes, eight times a day
+//   npm run sim -- nonstop someone who never puts the phone down
 import { HOUSES, HUSTLES, ITEMS } from '../src/game/data.ts';
 import * as L from '../src/game/logic.ts';
-import { cash, duration } from '../src/game/format.ts';
+import { cash, short } from '../src/game/format.ts';
 
-const TAPS_PER_S = Number(process.argv[2] ?? 3);
+const nonstop = process.argv.includes('nonstop');
+const TAPS_PER_S = 3, STEP = 2, DAY = 86400;
+const SESSION = 600, AWAKE = 16 * 3600, SESSIONS = 8;
+
+/** Seconds until the next session, given the time of day. */
+const pause = (t: number) => {
+  const day = t % DAY, slot = AWAKE / SESSIONS, next = (Math.floor(day / slot) + 1) * slot;
+  return (next >= AWAKE ? DAY : next) - day;
+};
+const clock = (t: number) => `day ${1 + Math.floor(t / DAY)} ${String(Math.floor((t % DAY) / 3600)).padStart(2, '0')}h`;
+
 let s = L.newGame(0);
-for (let run = 1; run <= 3; run++) {
-  console.log(`\nRun ${run}  (clout ${s.clout}, ${TAPS_PER_S} taps/s)`);
-  let t = 0, afford = 0;
-  while (!L.canExpose(s) && t < 60 * 86400) {
-    const rate = L.income(s) + L.tapValue(s) * TAPS_PER_S;
-    s = L.earn(s, rate); t++;
-    const h = L.nextHouse(s)!;
-    if (!afford && s.money + 0 >= h.cost) afford = t;
-    for (let guard = 0; guard < 50; guard++) {
-      const lpOk = L.larpPower(s) >= h.lp;
+for (let run = 1; run <= 2; run++) {
+  console.log(`\nRun ${run}, clout ${s.clout}`);
+  let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0;
+  while (!(L.canExpose(s) && s.items.length === ITEMS.length) && t < 90 * DAY) {
+    const now = L.income(s) + L.tapValue(s) * TAPS_PER_S;
+    s = L.earn(s, now * STEP); t += STEP; played += STEP;
+    const h = L.nextHouse(s);
+    for (let guard = 0; guard < 40; guard++) {
+      const lpOk = !h || L.larpPower(s) >= h.lp;
       const moved = L.buyHouse(s);
       if (moved !== s) {
-        console.log(`${duration(t).padStart(8)}  ${HOUSES[s.house].name.padEnd(20)} income ${cash(L.income(s)).padStart(8)}/s  LP ${L.larpPower(s)}  items ${s.items.length}  gym ${s.levels.gym}`);
-        afford = 0;
-        s = moved; break;
+        s = moved;
+        console.log(`${clock(t)}  played ${(played / 3600).toFixed(1).padStart(5)}h  ${HOUSES[s.house].id.padEnd(10)} ${cash(L.income(s)).padStart(8)}/s  LP ${short(L.larpPower(s)).padStart(6)}  bought ${buys - since} things, longest wait ${Math.round(longest / 60)}m played`);
+        since = buys; longest = 0; lastBuy = played; break;
       }
-      // Best payback among everything purchasable; saves up for good deals.
-      const now = L.income(s) + L.tapValue(s) * TAPS_PER_S;
-      type C = { cost: number; next: L.GameState; score: number };
-      const c: C[] = [];
-      const rich = { ...s, money: Infinity };
-      const add = (cost: number, next: L.GameState) => {
-        const gain = L.income(next) + L.tapValue(next) * TAPS_PER_S - now;
-        const lpGain = L.larpPower(next) - L.larpPower(s);
-        c.push({ cost, next, score: cost / Math.max(gain, 1e-9) + cost / now - (lpOk ? 0 : Math.min(lpGain / h.lp, 0.2) * 600) });
+      const rate = L.income(s) + L.tapValue(s) * TAPS_PER_S, rich = { ...s, money: Infinity }, lp0 = L.larpPower(s);
+      let best: { cost: number; next: L.GameState; score: number } | null = null;
+      const consider = (cost: number, next: L.GameState) => {
+        const gain = L.income(next) + L.tapValue(next) * TAPS_PER_S - rate, lp = (L.larpPower(next) - lp0) / (h?.lp ?? Infinity);
+        const score = cost / Math.max(gain, 1e-9) + cost / rate - (lpOk ? 0 : Math.min(lp, 0.2) * 600);
+        if (lpOk && h && score > (h.cost - s.money) / rate) return;
+        if (!best || score < best.score) best = { cost, next, score };
       };
-      for (const x of L.visibleHustles(s)) {
-        add(L.quote(s, x, 1).cost, L.buyLevels({ ...rich }, x, 1));
+      for (const x of [...L.visibleHustles(s, 0), ...(L.stageNow(s) ? L.visibleHustles(s, 1) : [])]) {
+        consider(L.quote(s, x, 1).cost, L.buyLevels(rich, x, 1));
         const tool = L.nextTool(s, x);
-        if (tool?.unlocked) add(tool.cost, L.buyTool(rich, x));
+        if (tool?.unlocked) consider(tool.cost, L.buyTool(rich, x));
       }
-      for (const i of ITEMS) if (!s.items.includes(i.id) && s.house >= i.house) add(i.cost, L.buyItem(rich, i));
-      // Once LP is there, only buy things that pay back before the house would.
-      const wait = (h.cost - s.money) / now;
-      const best = c.filter((x) => !lpOk || x.score < wait).sort((a, b) => a.score - b.score)[0];
-      if (!best || best.cost > s.money) break;
-      s = { ...best.next, money: s.money - best.cost };
+      for (const i of ITEMS) if (!s.items.includes(i.id) && s.house >= i.house) consider(i.cost, L.buyItem(rich, i));
+      const pick = best as { cost: number; next: L.GameState } | null;
+      if (!pick || pick.cost > s.money) break;
+      s = { ...pick.next, money: s.money - pick.cost };
+      buys++; longest = Math.max(longest, played - lastBuy); lastBuy = played;
+    }
+    if (!nonstop && played % SESSION < STEP) {
+      const gap = pause(t);
+      s = L.earn(s, L.income(s) * Math.min(gap, L.OFFLINE_CAP_S) * L.OFFLINE_RATE); t += gap;
     }
   }
-  console.log(`finished ${duration(t)}, earned ${cash(s.runEarned)}, clout gain ${L.cloutGain(s)}, hustle levels ${HUSTLES.map((h) => L.levelOf(s, h)).join('/')}`);
+  console.log(`everything bought ${clock(t)}, played ${(played / 3600).toFixed(1)}h, earned ${cash(s.runEarned)}, clout gain ${L.cloutGain(s)}, levels ${HUSTLES.map((x) => L.levelOf(s, x)).join('/')}`);
   s = L.getExposed(s, 0);
 }

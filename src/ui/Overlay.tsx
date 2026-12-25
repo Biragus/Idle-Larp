@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
-import { Image, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Image, TextInput, View } from 'react-native';
 import { ART, type ArtName } from '../art';
-import { HOUSES } from '../game/data.ts';
+import { HOUSES, STAGES, stageOf } from '../game/data.ts';
 import { cash, duration } from '../game/format.ts';
-import type { Away } from '../store';
-import { Box, Btn, C, T } from './kit';
+import { cleanName, NAME_MAX, placeName } from '../game/logic.ts';
+import { act, getState, save, useGame, type Away } from '../store';
+import { Box, Btn, C, FONT, T } from './kit';
 
 export function Sheet({ children }: { children: ReactNode }) {
   return (
@@ -23,22 +24,40 @@ export const AwaySheet = ({ away, onClose }: { away: Away; onClose: () => void }
   </Sheet>
 );
 
+/** What the player calls themselves. It goes on the city, and later on everything else. */
+export function NameInput({ onDone }: { onDone?: () => void }) {
+  const [text, setText] = useState(getState().name);
+  const change = (raw: string) => { setText(raw); act((s) => ({ ...s, name: cleanName(raw) })); save(); };
+  return (
+    <TextInput value={text} onChangeText={change} maxLength={NAME_MAX} placeholder="Your name" placeholderTextColor={C.dim}
+      accessibilityLabel="Your name" autoCorrect={false} autoCapitalize="words" returnKeyType="done" onSubmitEditing={onDone}
+      style={{ fontFamily: FONT, fontSize: 24, color: C.text, backgroundColor: C.bg, borderWidth: 3, borderColor: C.ink, paddingHorizontal: 10, height: 50 }} />
+  );
+}
+
 export function MoveSheet({ house, onClose }: { house: number; onClose: () => void }) {
-  const h = HOUSES[house];
+  const h = HOUSES[house], stage = stageOf(h);
+  const name = useGame((s) => s.name);
   return (
     <Sheet>
       <Image source={ART[`thumb_${h.id}` as ArtName]} resizeMode="cover" style={{ width: '100%', height: 170 }} />
-      <T size={26} color={h.accent}>{h.name}</T>
-      <T>{`${h.blurb} New stuff is waiting in Lifestyle.`}</T>
-      <Btn label="Post a room tour" onPress={onClose} />
+      <T size={26} color={h.accent}>{placeName(h, name)}</T>
+      {h.id === 'city' ? (
+        <>
+          <T>You bought a whole city. Whose name goes on the sign?</T>
+          <NameInput onDone={onClose} />
+          <T size={14} color={C.dim}>Your hustles keep earning. Now you run companies.</T>
+        </>
+      ) : <T>{`${h.blurb} New stuff is waiting in ${STAGES[stage].things}.`}</T>}
+      <Btn label={stage ? 'Cut the ribbon' : 'Post a room tour'} onPress={onClose} />
     </Sheet>
   );
 }
 
 const COMMENTS: [string, string][] = [
-  ['receipts.daily', 'thread: the "private island" is a $40 day pass'],
-  ['jet_mechanic', 'that plane has not had engines since 2009'],
-  ['lambo_owner', 'GET OFF MY CAR'],
+  ['receipts.daily', 'thread: the "city" is a scale model'],
+  ['statue_inspector', 'it is chocolate. the foil is gold'],
+  ['former_mayor', 'he paid me in prop money'],
   ['student_0417', 'module 4 was just him breathing'],
   ['grandma', 'dinner is ready sweetheart'],
 ];

@@ -35,7 +35,7 @@
     "sim": "node --experimental-strip-types scripts/simulate.ts",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export --platform web && node scripts/single-file.mjs",
+    "build:web": "EXPO_PUBLIC_TEST_TOOLS=1 expo export --platform web --clear && node scripts/single-file.mjs",
     "dev": "expo start --dev-client",
     "sound": "node scripts/sound.mjs"
   },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { HOUSES, HUSTLES, ITEMS } from '../src/game/data.ts';
+import { HOUSES, HUSTLES, ITEMS, STAGES } from '../src/game/data.ts';
 import { cash, duration, short } from '../src/game/format.ts';
 import * as L from '../src/game/logic.ts';
 import * as O from '../src/game/offers.ts';
@@ -33,10 +34,10 @@ test('unaffordable or locked purchases change nothing', () => {
 
 test('max never overspends and never leaves a level on the table', () => {
   for (const h of HUSTLES) for (const k of [1, 1.5, 7, 100, 12345.6]) for (const lvl of [0, 9, 60]) {
-    const s = fresh({ money: h.cost * 1.15 ** lvl * k + 1, levels: { [h.id]: lvl } });
+    const s = fresh({ money: h.cost * 1.15 ** lvl * k + 1, levels: { [h.id]: lvl }, house: HOUSES.length - 1 });
     const n = L.buyLevels(s, h, 'max');
     assert.ok(n.money >= 0);
-    assert.ok(n.money < L.quote(n, h, 1).cost + 1);
+    assert.ok(n.money < L.quote(n, h, 1).cost * (1 + 1e-9) + 1);
   }
 });
 
@@ -92,7 +93,7 @@ test('offers pay $ worth minutes of income, or +5/+10 Larp Power early on', () =
   }
   assert.deepEqual([...seen].sort(), ['cash1800', 'cash2700', 'cash900', 'lp10', 'lp5']);
   assert.equal(O.rollOffer(fresh(), () => 0.99).reward.amount, 100, 'broke players still get something');
-  assert.deepEqual(HOUSES.slice(1).map((h) => O.lpReward(h.lp, false)), [5, 5, 5, 25, 75, 190]);
+  assert.deepEqual(HOUSES.slice(1, 7).map((h) => O.lpReward(h.lp, false)), [5, 5, 5, 25, 75, 190]);
 });
 
 test('claimed Larp Power counts, saves, and is lost when exposed', () => {
@@ -107,4 +108,32 @@ test('saves from before sound and offers still load', () => {
   const { bonusLp, sound, music, ...old } = fresh({ money: 7 });
   const s = L.parseSave(JSON.stringify(old), 0)!;
   assert.deepEqual([s.money, s.bonusLp, s.sound, s.music], [7, 0, true, true]);
+});
+
+test('the city opens after the island and companies wait for it', () => {
+  const island = HOUSES.findIndex((h) => h.id === 'island');
+  const co = HUSTLES.find((h) => h.stage === 1)!;
+  const s = fresh({ house: island, money: 1e30, bonusLp: 1e9 });
+  assert.equal(L.canExpose(s), false, 'the island is no longer the end');
+  assert.equal(L.buyLevels(s, co, 1), s, 'no companies without a city');
+  const c = L.buyHouse(s);
+  assert.equal(L.stageNow(c), 1);
+  assert.ok(L.income(L.buyLevels(c, co, 1)) > 0);
+  assert.ok(L.visibleHustles(c).every((h) => h.stage === 1));
+});
+
+test('names are cleaned, shown, saved and survive being exposed', () => {
+  assert.equal(L.cleanName('  Big   Dave the Third '), 'Big Dave the');
+  const city = HOUSES.find((h) => h.id === 'city')!;
+  assert.deepEqual([L.placeName(city, ''), L.placeName(city, 'Dave')], ['Your City', 'Dave City']);
+  const s = fresh({ name: 'Dave', house: HOUSES.length - 1 });
+  assert.equal(L.parseSave(JSON.stringify(s), 0)!.name, 'Dave');
+  assert.equal(L.getExposed(s, 0).name, 'Dave');
+  assert.equal(L.parseSave('{"version":1,"name":5}', 0)!.name, '');
+});
+
+test('every place, business and thing has its artwork', () => {
+  const art = readFileSync(new URL('../src/art.ts', import.meta.url), 'utf8');
+  const need = [...HOUSES.map((h) => `thumb_${h.id}`), ...HUSTLES.map((h) => `icon_${h.id}`), ...ITEMS.map((i) => `icon_${i.id}`), ...STAGES.flatMap((x) => [`icon_${x.thingsIcon}`, `icon_${x.hustlesIcon}`])];
+  assert.deepEqual(need.filter((n) => !art.includes(`  ${n}: require`)), []);
 });

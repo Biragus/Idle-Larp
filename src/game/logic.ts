@@ -1,6 +1,6 @@
 import {
   COST_GROWTH, HOUSES, HUSTLES, ITEMS, TOOL_COSTS, TOOL_LEVELS, TOOL_LP,
-  type House, type Hustle, type Item,
+  stageOf, type House, type Hustle, type Item, type Stage,
 } from './data.ts';
 
 export type GameState = {
@@ -14,6 +14,8 @@ export type GameState = {
   tools: Record<string, number>;
   items: string[];
   house: number;
+  /** What the player calls themselves; asked for when they buy a city */
+  name: string;
   /** Permanent, survives getting exposed */
   clout: number;
   exposures: number;
@@ -39,7 +41,7 @@ const CLOUT_UNIT = 1e12;
 export function newGame(now: number): GameState {
   return {
     version: 1, money: 0, runEarned: 0, taps: 0, levels: {}, tools: {}, items: [],
-    house: 0, clout: 0, exposures: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
+    house: 0, name: '', clout: 0, exposures: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
   };
 }
 
@@ -107,13 +109,20 @@ export function nextTool(s: Pick<GameState, 'levels' | 'tools'>, h: Hustle) {
   };
 }
 
+export const stageNow = (s: Pick<GameState, 'house'>): Stage => stageOf(HOUSES[s.house]);
+
+export const NAME_MAX = 12;
+export const cleanName = (raw: unknown) => (typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim() : '');
+export const placeName = (h: House, name: string) => h.name.replace('{name}', name || 'Your');
+
 export const nextHouse = (s: Pick<GameState, 'house'>): House | null => HOUSES[s.house + 1] ?? null;
 
-/** Hustles owned so far, plus the next one to aim for. */
-export function visibleHustles(s: GameState): Hustle[] {
+/** This stage's businesses owned so far, plus the next one to aim for. */
+export function visibleHustles(s: GameState, stage: Stage = stageNow(s)): Hustle[] {
+  const list = HUSTLES.filter((h) => stageOf(h) === stage);
   let last = -1;
-  HUSTLES.forEach((h, i) => { if (levelOf(s, h) > 0) last = i; });
-  return HUSTLES.slice(0, Math.max(2, last + 2));
+  list.forEach((h, i) => { if (levelOf(s, h) > 0) last = i; });
+  return list.slice(0, Math.max(2, last + 2));
 }
 
 export function earn(s: GameState, amount: number): GameState {
@@ -126,7 +135,7 @@ export const tap = (s: GameState): GameState => ({ ...earn(s, tapValue(s)), taps
 
 export function buyLevels(s: GameState, h: Hustle, amount: BuyAmount): GameState {
   const { count, cost } = quote(s, h, amount);
-  if (cost > s.money) return s;
+  if (cost > s.money || stageOf(h) > stageNow(s)) return s;
   return { ...s, money: s.money - cost, levels: { ...s.levels, [h.id]: levelOf(s, h) + count } };
 }
 
@@ -147,17 +156,17 @@ export function buyHouse(s: GameState): GameState {
   return { ...s, money: s.money - h.cost, house: s.house + 1 };
 }
 
-/** You can only be exposed once you have made it to the last house. */
+/** You can only be exposed at the very end: the last place of the last stage. */
 export const canExpose = (s: GameState) => s.house === HOUSES.length - 1;
 
-export const cloutGain = (s: GameState) =>
-  Math.max(5, Math.floor(5 * Math.sqrt(s.runEarned / (20 * CLOUT_UNIT))));
+/** Grows gently: earnings span dozens of zeros, and a restart should be faster, not instant. */
+export const cloutGain = (s: GameState) => Math.max(5, Math.floor(5 * (s.runEarned / (20 * CLOUT_UNIT)) ** 0.07));
 
 export function getExposed(s: GameState, now: number): GameState {
   if (!canExpose(s)) return s;
   return {
     ...newGame(now), clout: s.clout + cloutGain(s), exposures: s.exposures + 1,
-    taps: s.taps, ...prefsOf(s),
+    taps: s.taps, name: s.name, ...prefsOf(s),
   };
 }
 
@@ -189,7 +198,7 @@ export function parseSave(raw: string | null, now: number): GameState | null {
       version: 1, money: num(p.money), runEarned: num(p.runEarned), taps: num(p.taps), levels, tools,
       items: ITEMS.filter((i) => Array.isArray(p.items) && p.items.includes(i.id)).map((i) => i.id),
       house: Math.min(HOUSES.length - 1, Math.floor(num(p.house))),
-      clout: num(p.clout), exposures: num(p.exposures), lastSeen: num(p.lastSeen, now),
+      name: cleanName(p.name), clout: num(p.clout), exposures: num(p.exposures), lastSeen: num(p.lastSeen, now),
       bonusLp: num(p.bonusLp), haptics: p.haptics !== false, sound: p.sound !== false, music: p.music !== false,
     };
   } catch {

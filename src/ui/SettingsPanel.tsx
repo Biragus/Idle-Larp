@@ -2,9 +2,14 @@ import { memo, useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as ads from '../ads';
 import { cash, short } from '../game/format.ts';
-import { cloutMult, newGame, prefsOf, type Prefs } from '../game/logic.ts';
+import { cloutMult, newGame, prefsOf, stageNow, type Prefs } from '../game/logic.ts';
 import { act, feedback, save, setPref, useGame } from '../store';
 import { Box, Btn, C, T } from './kit';
+import { NameInput } from './Overlay';
+
+/** Only `npm run build:web` turns this on; store builds never show it. */
+const TEST_TOOLS = process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
+const TEST_CASH = 100e9;
 
 const PREFS: [keyof Prefs, string][] = [['music', 'Music'], ['sound', 'Sound effects'], ...(Platform.OS === 'web' ? [] : [['haptics', 'Vibration'] as [keyof Prefs, string]])];
 
@@ -26,6 +31,7 @@ function Stats() {
 
 export const SettingsPanel = memo(function SettingsPanel() {
   const s = useGame(prefsOf);
+  const city = useGame((g) => stageNow(g) > 0);
   const [sure, setSure] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   useEffect(() => { ads.needsPrivacyButton().then(setPrivacy); }, []);
@@ -42,6 +48,13 @@ export const SettingsPanel = memo(function SettingsPanel() {
         ))}
         {privacy && <Btn tone="plain" label="Ad privacy choices" onPress={() => { ads.openPrivacy(); }} />}
       </Box>
+      {city && <Box style={{ gap: 6 }}><T color={C.dim}>The name on your city</T><NameInput /></Box>}
+      {TEST_TOOLS && (
+        <Box style={{ gap: 8 }}>
+          <T color={C.gold}>Testing only. This button is not in the real app.</T>
+          <Btn label={`Add ${cash(TEST_CASH)}`} onPress={() => { act((g) => ({ ...g, money: g.money + TEST_CASH })); save(); feedback('buy'); }} />
+        </Box>
+      )}
       <Stats />
       <Box style={{ gap: 8 }}>
         <T>{sure ? 'This deletes everything, including your clout bonus. There is no undo.' : 'Start over from nothing.'}</T>

@@ -1,9 +1,22 @@
 // All game content and balance lives here. Add a hustle, tool, house or item by
 // adding a row. New art goes in scripts/art.mjs (then `npm run art`).
 
+/**
+ * The game is a line of places (HOUSES) grouped into stages. Each stage has its own
+ * screen, its own businesses and its own things to buy. To add the next stage, append
+ * places, hustles and items with the next stage number, then draw it in scripts/art.mjs.
+ */
+export type Stage = 0 | 1;
+export const STAGES: { name: string; hustles: string; things: string; thingsIcon: string; hustlesIcon: string }[] = [
+  { name: 'Home', hustles: 'Hustles', things: 'Lifestyle', thingsIcon: 'lifestyle', hustlesIcon: 'hustles' },
+  { name: 'City', hustles: 'Companies', things: 'City', thingsIcon: 'city', hustlesIcon: 'companies' },
+];
+
 export type Tool = { name: string; blurb: string };
 export type Hustle = {
   id: string;
+  /** Left out means the home stage */
+  stage?: Stage;
   name: string;
   blurb: string;
   cost: number;
@@ -123,10 +136,113 @@ export const HUSTLES: Hustle[] = [
       { name: 'Dubai Retreat', blurb: 'Three days of whiteboards by a pool.' },
     ],
   },
+
+  // ---- City: each hustle's absurd industrial version
+  {
+    id: 'c_gym', stage: 1, name: 'Gains Megaplex', blurb: 'Nine hundred treadmills. Facing mirrors.',
+    cost: 9e13, rate: 4e9, lp: 150,
+    tools: [
+      { name: 'Protein Factory', blurb: 'Forty tonnes of chalk a day.' },
+      { name: 'Mirror Foundry', blurb: 'Adds five kilos of muscle, optically.' },
+      { name: 'Pre-Workout Pipeline', blurb: 'The whole city can hear colours.' },
+      { name: 'Flexing University', blurb: 'Your thesis is a pose.' },
+    ],
+  },
+  {
+    id: 'c_drop', stage: 1, name: 'Warehouse District', blurb: 'Shipping is down to 40 days.',
+    cost: 9e14, rate: 2.4e10, lp: 240,
+    tools: [
+      { name: 'Robot Pickers', blurb: 'They drop things faster than people.' },
+      { name: 'Cargo Fleet', blurb: 'Nine ships. One parcel.' },
+      { name: 'Posture Corrector Plant', blurb: 'The workers have terrible posture.' },
+      { name: 'Your Own Postal Service', blurb: 'You can lose parcels in-house now.' },
+    ],
+  },
+  {
+    id: 'c_youtube', stage: 1, name: 'Content Factory', blurb: 'Ten thousand faceless channels.',
+    cost: 1.1e16, rate: 1.5e11, lp: 380,
+    tools: [
+      { name: 'Thumbnail Assembly Line', blurb: 'Shocked faces, stamped hourly.' },
+      { name: 'Red Arrow Refinery', blurb: 'Points at everything.' },
+      { name: 'Voiceover Choir', blurb: 'Deep, calm, in four-part harmony.' },
+      { name: 'Algorithm Whisperers', blurb: 'They feed it goats.' },
+    ],
+  },
+  {
+    id: 'c_pod', stage: 1, name: 'Quote Mill', blurb: 'Industrial-grade motivation.',
+    cost: 1.4e17, rate: 1e12, lp: 600,
+    tools: [
+      { name: 'Quote Mine', blurb: 'Dug from the deepest Pinterest.' },
+      { name: 'Mug Kilns', blurb: 'Hot takes, fired at 1200 degrees.' },
+      { name: 'Wolf Photo Studio', blurb: 'The wolves have an agent.' },
+      { name: 'Attribution Department', blurb: 'Everything was said by Einstein.' },
+    ],
+  },
+  {
+    id: 'c_smma', stage: 1, name: 'Agency Tower', blurb: 'Every dentist on earth is a client.',
+    cost: 1.2e18, rate: 7e12, lp: 950,
+    tools: [
+      { name: 'Cold Call Colosseum', blurb: 'Two callers enter. One books a demo.' },
+      { name: 'Buzzword Laboratory', blurb: 'They split the synergy.' },
+      { name: 'Invoice Printing Press', blurb: 'Runs day and night.' },
+      { name: 'Dentist Union', blurb: 'You negotiate with yourself.' },
+    ],
+  },
+  {
+    id: 'c_trading', stage: 1, name: 'Larp Stock Exchange', blurb: 'The line goes up. You drew it.',
+    cost: 1e19, rate: 4.8e13, lp: 1500,
+    tools: [
+      { name: 'Candle Factory', blurb: 'Green ones only.' },
+      { name: 'Chart Painters', blurb: 'Oil on canvas.' },
+      { name: 'Bell-Ringing Division', blurb: 'Forty people. One bell.' },
+      { name: 'Your Own Bank', blurb: 'The vault is a bouncy castle.' },
+    ],
+  },
+  {
+    id: 'c_aiaa', stage: 1, name: 'Robot Works', blurb: 'They automate the automators.',
+    cost: 9e19, rate: 3.5e14, lp: 2400,
+    tools: [
+      { name: 'Server Farm', blurb: 'Free-range servers.' },
+      { name: 'Humanoid Interns', blurb: 'Already asking for exposure.' },
+      { name: 'Prompt Academy', blurb: 'Majoring in "please".' },
+      { name: 'Personal Power Plant', blurb: 'For one very long prompt.' },
+    ],
+  },
+  {
+    id: 'c_course', stage: 1, name: 'Larp University', blurb: 'Every lecture ends in an upsell.',
+    cost: 8e20, rate: 2.6e15, lp: 3800,
+    tools: [
+      { name: 'Diploma Printer', blurb: 'Laminated costs extra.' },
+      { name: 'Webinar Arena', blurb: 'Forty thousand seats, all "limited".' },
+      { name: 'Faculty of Upselling', blurb: 'Office hours are a funnel.' },
+      { name: 'Graduation Cannon', blurb: 'Nobody has passed yet.' },
+    ],
+  },
+  {
+    id: 'c_saas', stage: 1, name: 'Unicorn Stables', blurb: 'Valued at a billion. Eleven users.',
+    cost: 7.5e21, rate: 2e16, lp: 6000,
+    tools: [
+      { name: 'Pitch Deck Foundry', blurb: 'Cast in solid hockey stick.' },
+      { name: 'Vibe Coding Campus', blurb: 'Nobody has seen the code. Nobody.' },
+      { name: 'Term Sheet Bakery', blurb: 'Fresh rounds every morning.' },
+      { name: 'IPO Launch Pad', blurb: 'There is an actual rocket.' },
+    ],
+  },
+  {
+    id: 'c_circle', stage: 1, name: 'Secret Society', blurb: 'Everyone has heard of it.',
+    cost: 7e22, rate: 1.5e17, lp: 9500,
+    tools: [
+      { name: 'Cloak Tailors', blurb: 'Drip, but ominous.' },
+      { name: 'Handshake Institute', blurb: 'Fourteen steps. No thumbs.' },
+      { name: 'Underground Lair', blurb: 'With a podcast corner.' },
+      { name: 'The Mayor', blurb: 'He asked to join.' },
+    ],
+  },
 ];
+export const stageOf = (x: { stage?: Stage }): Stage => x.stage ?? 0;
 
 export type House = {
-  id: string; name: string; blurb: string;
+  id: string; stage?: Stage; name: string; blurb: string;
   cost: number;
   /** Larp Power needed before it can be bought */
   lp: number;
@@ -143,9 +259,16 @@ export const HOUSES: House[] = [
   { id: 'penthouse', name: 'Miami Penthouse', blurb: 'Booked for two hours to film.', cost: 1.2e9, lp: 2900, mult: 4, accent: '#ff6fae' },
   { id: 'villa', name: 'Dubai Villa', blurb: 'Tax reasons. You pay no tax anyway.', cost: 150e9, lp: 7500, mult: 6, accent: '#ffd166' },
   { id: 'island', name: 'Private Island', blurb: 'No wifi. How will they know?', cost: 20e12, lp: 19000, mult: 10, accent: '#4be0b0' },
+  // ---- City. {name} is what the player calls themselves.
+  { id: 'city', stage: 1, name: '{name} City', blurb: 'The last mayor needed the money.', cost: 6e14, lp: 28e3, mult: 14, accent: '#ffb35c' },
+  { id: 'harbour', stage: 1, name: 'Harbour District', blurb: 'Your ships. Somebody else\'s containers.', cost: 3e16, lp: 48e3, mult: 20, accent: '#5fd0e0' },
+  { id: 'downtown', stage: 1, name: 'Downtown', blurb: 'Forty towers. One name on all of them.', cost: 4e18, lp: 130e3, mult: 30, accent: '#b98bff' },
+  { id: 'stadium', stage: 1, name: 'Stadium Quarter', blurb: 'Eighty thousand seats for a product launch.', cost: 6e20, lp: 280e3, mult: 45, accent: '#8df07c' },
+  { id: 'airport', stage: 1, name: 'Private Airport', blurb: 'The jet has engines now.', cost: 2e23, lp: 640e3, mult: 70, accent: '#9fd8ff' },
+  { id: 'statue', stage: 1, name: 'Golden Statue of You', blurb: 'Ninety metres tall, still taking a selfie.', cost: 1.2e26, lp: 1.5e6, mult: 110, accent: '#ffd84a' },
 ];
 
-export type ItemKind = 'look' | 'fit' | 'setup' | 'flex';
+export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky';
 export type Item = {
   id: string; name: string; blurb: string; kind: ItemKind;
   cost: number; lp: number;
@@ -159,6 +282,7 @@ export type Item = {
 
 export const KIND_LABEL: Record<ItemKind, string> = {
   look: 'Looks', fit: 'Fits', setup: 'Desk setup', flex: 'Flexes',
+  brand: 'Your face on things', landmark: 'Landmarks', sky: 'In the sky',
 };
 
 export const ITEMS: Item[] = [
@@ -186,4 +310,22 @@ export const ITEMS: Item[] = [
   { id: 'cash', name: 'Prop Money Stacks', blurb: '"For motion picture use only."', kind: 'flex', cost: 400e9, lp: 600, house: 5, income: 0.2 },
   { id: 'jet', name: 'Parked Jet Photo', blurb: 'It has no engines. Nobody checks.', kind: 'flex', cost: 1.5e12, lp: 800, house: 5, income: 0.2 },
   { id: 'lion', name: 'Solid Gold Lion', blurb: 'Solid plastic lion.', kind: 'flex', cost: 5e12, lp: 1000, house: 5, income: 0.25 },
+
+  { id: 'billboard', name: 'Billboard of You', blurb: 'Every street. Both directions.', kind: 'brand', cost: 2e15, lp: 1500, house: 7, income: 0.2 },
+  { id: 'park', name: 'Larp Park', blurb: 'Please keep off the brand.', kind: 'landmark', cost: 6e15, lp: 2000, house: 7, income: 0.2 },
+  { id: 'hq', name: 'Headquarters', blurb: 'Sixty floors. You use one chair.', kind: 'landmark', cost: 2e16, lp: 3000, house: 7, tap: 0.1 },
+  { id: 'lighthouse', name: 'Ring Light Lighthouse', blurb: 'Ships arrive well lit.', kind: 'landmark', cost: 1.5e17, lp: 5000, house: 8, income: 0.25 },
+  { id: 'yacht', name: 'Superyacht', blurb: 'Too big for the harbour. It is the harbour.', kind: 'landmark', cost: 5e17, lp: 7000, house: 8, income: 0.25 },
+  { id: 'bridge', name: 'Selfie Bridge', blurb: 'Traffic stops for the lighting.', kind: 'landmark', cost: 1.5e18, lp: 9000, house: 8, income: 0.25 },
+  { id: 'screen', name: 'Giant Screen', blurb: 'Your morning routine, on loop, for everyone.', kind: 'brand', cost: 1.2e19, lp: 12e3, house: 9, income: 0.3 },
+  { id: 'biceps', name: 'Biceps Tower', blurb: 'The lift goes up the vein.', kind: 'landmark', cost: 4e19, lp: 16e3, house: 9, income: 0.3 },
+  { id: 'monorail', name: 'Monorail', blurb: 'Goes in a circle. So does the advice.', kind: 'landmark', cost: 1.2e20, lp: 20e3, house: 9, income: 0.3 },
+  { id: 'wheel', name: 'Ferris Wheel of Fortune', blurb: 'You get off exactly where you got on.', kind: 'landmark', cost: 1e21, lp: 28e3, house: 10, income: 0.35 },
+  { id: 'taxis', name: 'Lambo Taxi Fleet', blurb: 'The stranger sold you all of them.', kind: 'brand', cost: 3e21, lp: 34e3, house: 10, tap: 0.15 },
+  { id: 'blimp', name: 'Blimp of Your Head', blurb: 'To scale.', kind: 'sky', cost: 1e22, lp: 42e3, house: 10, income: 0.35 },
+  { id: 'cannon', name: 'Cash Cannon', blurb: 'Fires hourly. Still prop money.', kind: 'brand', cost: 6e23, lp: 60e3, house: 11, income: 0.4 },
+  { id: 'bigjet', name: 'Jet That Actually Flies', blurb: 'You checked twice.', kind: 'sky', cost: 3e24, lp: 75e3, house: 11, income: 0.4 },
+  { id: 'fireworks', name: 'Daily Fireworks', blurb: 'Every day is launch day.', kind: 'sky', cost: 1.5e25, lp: 90e3, house: 11, income: 0.4 },
+  { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 6e26, lp: 150e3, house: 12, income: 0.5 },
+  { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e27, lp: 250e3, house: 12, income: 0.5 },
 ];
