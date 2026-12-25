@@ -38,4 +38,4 @@ The app ships with Google's test ads, which pay nothing.
 
 The game is a line of places in `src/game/data.ts`, grouped into stages. Home and City exist; Country, Continent, World, Galaxy and Universe come next. Each stage has its own screen, businesses and things to buy, and takes a regular player about two days (`npm run sim` prints the pacing). Getting exposed is only possible at the very last place. City art is in `scripts/city.mjs`.
 
-`npm run build:web` makes a test page with a "+$1Sp" button in Settings. Store builds do not have it.
+`npm run build:web` makes a test page with a "+$10Dc" button in Settings. Store builds do not have it.
