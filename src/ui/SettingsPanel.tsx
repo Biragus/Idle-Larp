@@ -9,7 +9,7 @@ import { NameInput } from './Overlay';
 
 /** Only `npm run build:web` turns this on; store builds never show it. */
 const TEST_TOOLS = process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
-const TEST_CASH = 10e12;
+const TEST_CASH = 10e18;
 
 const PREFS: [keyof Prefs, string][] = [['music', 'Music'], ['sound', 'Sound effects'], ...(Platform.OS === 'web' ? [] : [['haptics', 'Vibration'] as [keyof Prefs, string]])];
 
