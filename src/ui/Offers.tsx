@@ -3,9 +3,8 @@ import { Animated, Platform, Pressable, View } from 'react-native';
 import * as ads from '../ads';
 import { holdMusic } from '../audio';
 import { cash, short } from '../game/format.ts';
-import type { GameState } from '../game/logic.ts';
 import { claim, FIRST_OFFER_S, offerGap, OFFER_LIFE_S, rollOffer, type Offer, type Reward } from '../game/offers.ts';
-import { act, feedback, save } from '../store';
+import { act, feedback, getState, save } from '../store';
 import { Bar, Btn, C, Icon, T } from './kit';
 import { Sheet } from './Overlay';
 
@@ -14,14 +13,12 @@ type Step = 'idle' | 'ask' | 'ad' | 'paid';
 
 const label = (r: Reward) => (r.kind === 'cash' ? `+${cash(r.amount)}` : `+${short(r.amount)} Larp Power`);
 
-export function useOffers(s: GameState) {
+export function useOffers() {
   const [offer, setOffer] = useState<Offer | null>(null);
   const [step, setStep] = useState<Step>('idle');
   const [left, setLeft] = useState(OFFER_LIFE_S);
   const [failed, setFailed] = useState(false);
   const wait = useRef(FIRST_OFFER_S);
-  const game = useRef(s);
-  game.current = s;
 
   // One-second clock: counts down to the next offer, or to this one leaving.
   useEffect(() => {
@@ -33,7 +30,7 @@ export function useOffers(s: GameState) {
       ads.prepare();
       // No video, no icon: an offer that cannot be claimed is worse than none.
       if (wait.current > 0 || !ads.isReady()) return;
-      setOffer(rollOffer(game.current));
+      setOffer(rollOffer(getState()));
       setLeft(OFFER_LIFE_S);
       setFailed(false);
       feedback('offer');

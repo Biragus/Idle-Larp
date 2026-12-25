@@ -43,8 +43,8 @@ export function newGame(now: number): GameState {
   };
 }
 
-export const levelOf = (s: GameState, h: Hustle) => s.levels[h.id] ?? 0;
-export const toolsOf = (s: GameState, h: Hustle) => s.tools[h.id] ?? 0;
+export const levelOf = (s: Pick<GameState, 'levels'>, h: Hustle) => s.levels[h.id] ?? 0;
+export const toolsOf = (s: Pick<GameState, 'tools'>, h: Hustle) => s.tools[h.id] ?? 0;
 
 export const cloutMult = (clout: number) => 1 + clout * CLOUT_BONUS;
 
@@ -98,7 +98,7 @@ export function quote(s: GameState, h: Hustle, amount: BuyAmount): { count: numb
   return { count, cost: bulkCost(h, level, count) };
 }
 
-export function nextTool(s: GameState, h: Hustle) {
+export function nextTool(s: Pick<GameState, 'levels' | 'tools'>, h: Hustle) {
   const n = toolsOf(s, h);
   if (n >= h.tools.length) return null;
   return {
@@ -107,7 +107,7 @@ export function nextTool(s: GameState, h: Hustle) {
   };
 }
 
-export const nextHouse = (s: GameState): House | null => HOUSES[s.house + 1] ?? null;
+export const nextHouse = (s: Pick<GameState, 'house'>): House | null => HOUSES[s.house + 1] ?? null;
 
 /** Hustles owned so far, plus the next one to aim for. */
 export function visibleHustles(s: GameState): Hustle[] {

@@ -74,6 +74,12 @@ export class Px {
     return this;
   }
   stamp(o, x, y) { for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const c = o.get(i, j); if (c) this.set(x + i, y + j, c); } return this; }
+  /** Smallest box holding every painted pixel: [x, y, w, h]. */
+  bounds() {
+    let x0 = this.w, y0 = this.h, x1 = -1, y1 = -1;
+    this.d.forEach((c, i) => { if (!c) return; const x = i % this.w, y = Math.floor(i / this.w); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    return [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  }
   crop(x, y, w, h) { const o = new Px(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) o.set(i, j, this.get(x + i, y + j)); return o; }
   save(file, s = 1, opaque) {
     const p = new PNG({ width: this.w * s, height: this.h * s, colorType: opaque ? 2 : 6 });

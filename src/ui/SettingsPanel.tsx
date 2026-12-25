@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as ads from '../ads';
 import { cash, short } from '../game/format.ts';
-import { cloutMult, newGame, prefsOf, type GameState, type Prefs } from '../game/logic.ts';
-import { act, feedback, save, setPref } from '../store';
+import { cloutMult, newGame, prefsOf, type Prefs } from '../game/logic.ts';
+import { act, feedback, save, setPref, useGame } from '../store';
 import { Box, Btn, C, T } from './kit';
 
 const PREFS: [keyof Prefs, string][] = [['music', 'Music'], ['sound', 'Sound effects'], ...(Platform.OS === 'web' ? [] : [['haptics', 'Vibration'] as [keyof Prefs, string]])];
@@ -12,7 +12,20 @@ const Row = ({ k, v }: { k: string; v: string }) => (
   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}><T color={C.dim}>{k}</T><T>{v}</T></View>
 );
 
-export function SettingsPanel({ s }: { s: GameState }) {
+function Stats() {
+  const v = useGame((s) => ({ earned: cash(s.runEarned), taps: short(s.taps), exposures: String(s.exposures), clout: `+${Math.round((cloutMult(s.clout) - 1) * 100)}%` }));
+  return (
+    <Box style={{ gap: 6 }}>
+      <Row k="Earned this life" v={v.earned} />
+      <Row k="Taps" v={v.taps} />
+      <Row k="Times exposed" v={v.exposures} />
+      <Row k="Clout bonus" v={v.clout} />
+    </Box>
+  );
+}
+
+export const SettingsPanel = memo(function SettingsPanel() {
+  const s = useGame(prefsOf);
   const [sure, setSure] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   useEffect(() => { ads.needsPrivacyButton().then(setPrivacy); }, []);
@@ -29,12 +42,7 @@ export function SettingsPanel({ s }: { s: GameState }) {
         ))}
         {privacy && <Btn tone="plain" label="Ad privacy choices" onPress={() => { ads.openPrivacy(); }} />}
       </Box>
-      <Box style={{ gap: 6 }}>
-        <Row k="Earned this life" v={cash(s.runEarned)} />
-        <Row k="Taps" v={short(s.taps)} />
-        <Row k="Times exposed" v={String(s.exposures)} />
-        <Row k="Clout bonus" v={`+${Math.round((cloutMult(s.clout) - 1) * 100)}%`} />
-      </Box>
+      <Stats />
       <Box style={{ gap: 8 }}>
         <T>{sure ? 'This deletes everything, including your clout bonus. There is no undo.' : 'Start over from nothing.'}</T>
         {sure ? (
@@ -47,4 +55,4 @@ export function SettingsPanel({ s }: { s: GameState }) {
       <T size={13} color={C.dim} style={{ padding: 4 }}>All money here is fake, like the lifestyle. Product names belong to their owners, who are not involved in this. Nothing here is business advice.</T>
     </ScrollView>
   );
-}
+});

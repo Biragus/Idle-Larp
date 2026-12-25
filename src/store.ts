@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 import { play, setMusic, type Sfx } from './audio';
 import { earn, income, newGame, offlineEarnings, parseSave, type GameState, type Prefs } from './game/logic.ts';
@@ -16,17 +16,36 @@ let state: GameState = newGame(Date.now());
 let away: Away | null = null;
 let ready = false;
 let last = Date.now();
-let snap: { state: GameState; away: Away | null; ready: boolean } = { state, away, ready };
 const listeners = new Set<() => void>();
 
-function publish() {
-  snap = { state, away, ready };
-  listeners.forEach((l) => l());
-}
+const publish = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-export function useGame() {
-  return useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => snap, () => snap);
+export const getState = () => state;
+
+const same = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>, keys = Object.keys(x);
+  return keys.length === Object.keys(y).length && keys.every((k) => Object.is(x[k], y[k]));
+};
+
+/**
+ * Reads something from the game and re-renders only when it changes.
+ * The clock ticks ten times a second, so select what is shown (formatted text,
+ * "can afford"), never the raw state. Returns a primitive or a flat object.
+ */
+export function useGame<V>(select: (s: GameState) => V): V {
+  const kept = useRef<{ value: V } | null>(null);
+  const read = () => {
+    const value = select(state);
+    if (!kept.current || !same(kept.current.value, value)) kept.current = { value };
+    return kept.current.value;
+  };
+  return useSyncExternalStore(subscribe, read, read);
 }
+export const useReady = () => useSyncExternalStore(subscribe, () => ready, () => ready);
+export const useAway = () => useSyncExternalStore(subscribe, () => away, () => away);
 
 /** Runs a rule on the current state. Returns whether anything changed. */
 export function act(rule: (s: GameState) => GameState): boolean {

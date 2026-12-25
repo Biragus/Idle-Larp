@@ -2,12 +2,12 @@ import { Jersey15_400Regular } from '@expo-google-fonts/jersey-15/400Regular';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HUSTLES, ITEMS } from './src/game/data.ts';
 import { buyHouse, buyItem, buyTool, cloutGain, CLOUT_BONUS, getExposed, type GameState } from './src/game/logic.ts';
-import { act, feedback, clearAway, run, save, start, useGame } from './src/store';
+import { act, feedback, clearAway, getState, run, save, start, useAway, useGame, useReady } from './src/store';
 import { HustlesPanel } from './src/ui/HustlesPanel';
 import { C, Icon, T } from './src/ui/kit';
 import { LifestylePanel } from './src/ui/LifestylePanel';
@@ -30,24 +30,27 @@ const alerts = (s: GameState): Record<Tab, boolean> => ({
 });
 
 function Game() {
-  const { state: s, away } = useGame();
+  const away = useAway();
+  const dot = useGame(alerts);
+  const house = useGame((s) => s.house);
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab | null>(null);
   const [sheet, setSheet] = useState<'move' | 'expose' | null>(null);
-  const offers = useOffers(s);
-  const dot = alerts(s);
+  const offers = useOffers();
+  const askMove = useCallback(() => setSheet('move'), []);
+  const askExpose = useCallback(() => setSheet('expose'), []);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
-      <TopBar s={s} />
+      <TopBar />
       <View style={{ flex: tab ? 5 : 1, minHeight: 0 }}>
-        <Scene s={s} />
+        <Scene />
         <OfferIcon offers={offers} />
       </View>
       {tab && (
         <View style={{ flex: 8, minHeight: 0, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
-          {tab === 'hustles' && <HustlesPanel s={s} />}
-          {tab === 'lifestyle' && <LifestylePanel s={s} onMove={() => setSheet('move')} onExpose={() => setSheet('expose')} />}
-          {tab === 'settings' && <SettingsPanel s={s} />}
+          {tab === 'hustles' && <HustlesPanel />}
+          {tab === 'lifestyle' && <LifestylePanel onMove={askMove} onExpose={askExpose} />}
+          {tab === 'settings' && <SettingsPanel />}
         </View>
       )}
       <View style={{ flexDirection: 'row', gap: 6, padding: 8, paddingBottom: 8 + insets.bottom, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
@@ -61,9 +64,9 @@ function Game() {
           </Pressable>
         ))}
       </View>
-      {sheet === 'move' && <MoveSheet house={s.house} onClose={() => { setSheet(null); setTab(null); }} />}
+      {sheet === 'move' && <MoveSheet house={house} onClose={() => { setSheet(null); setTab(null); }} />}
       {sheet === 'expose' && (
-        <ExposeSheet gain={Math.round(cloutGain(s) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
+        <ExposeSheet gain={Math.round(cloutGain(getState()) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
           onConfirm={() => { act((g) => getExposed(g, Date.now())); save(); feedback('exposed'); setSheet(null); setTab(null); }} />
       )}
       <OfferSheets offers={offers} />
@@ -74,7 +77,7 @@ function Game() {
 
 export default function App() {
   const [fonts, fontError] = useFonts({ Jersey15_400Regular });
-  const { ready } = useGame();
+  const ready = useReady();
   useEffect(() => { start(); return run(); }, []);
   const show = ready && (fonts || !!fontError);
   useEffect(() => { if (show) SplashScreen.hideAsync().catch(() => {}); }, [show]);

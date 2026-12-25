@@ -1,5 +1,6 @@
+// iOS and Android. Browsers use audio.web.ts, which has the same exports.
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 
 const SFX = {
   tap: require('../assets/sound/tap.wav'),
@@ -17,15 +18,13 @@ const pools: Partial<Record<Sfx, { players: AudioPlayer[]; next: number }>> = {}
 let music: AudioPlayer | null = null;
 let wanted = false;
 let holds = 0;
-/** Browsers block sound until the first touch or key press. */
-let unlocked = Platform.OS !== 'web';
 
 // Respect the silent switch, and play alongside the player's own music.
 setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
 
 function sync() {
   try {
-    if (wanted && unlocked && !holds && AppState.currentState !== 'background') {
+    if (wanted && !holds && AppState.currentState !== 'background') {
       if (!music) {
         music = createAudioPlayer(require('../assets/sound/music.wav'));
         music.loop = true;
@@ -46,7 +45,6 @@ export function holdMusic() {
 }
 
 export function play(name: Sfx) {
-  if (!unlocked) return;
   try {
     const pool = (pools[name] ??= { players: [], next: 0 });
     let p = pool.players[pool.next];
@@ -58,11 +56,3 @@ export function play(name: Sfx) {
 }
 
 AppState.addEventListener('change', sync);
-if (Platform.OS === 'web' && typeof window !== 'undefined') {
-  const unlock = () => {
-    unlocked = true;
-    sync();
-    for (const e of ['pointerdown', 'keydown']) window.removeEventListener(e, unlock, true);
-  };
-  for (const e of ['pointerdown', 'keydown']) window.addEventListener(e, unlock, true);
-}
