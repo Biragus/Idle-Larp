@@ -6,12 +6,14 @@
  * screen, its own businesses and its own things to buy. To add the next stage, append
  * places, hustles and items with the next stage number, then draw it in scripts/art.mjs.
  */
-export type Stage = 0 | 1 | 2 | 3;
+export type Stage = 0 | 1 | 2 | 3 | 4 | 5;
 export const STAGES: { name: string; hustles: string; things: string; thingsIcon: string; hustlesIcon: string }[] = [
   { name: 'Home', hustles: 'Hustles', things: 'Lifestyle', thingsIcon: 'lifestyle', hustlesIcon: 'hustles' },
   { name: 'City', hustles: 'Companies', things: 'City', thingsIcon: 'city', hustlesIcon: 'companies' },
   { name: 'Country', hustles: 'Industries', things: 'Country', thingsIcon: 'country', hustlesIcon: 'industries' },
   { name: 'World', hustles: 'Empires', things: 'World', thingsIcon: 'world', hustlesIcon: 'empires' },
+  { name: 'Galaxy', hustles: 'Federations', things: 'Galaxy', thingsIcon: 'galaxy', hustlesIcon: 'federations' },
+  { name: 'Universe', hustles: 'Realities', things: 'Universe', thingsIcon: 'universe', hustlesIcon: 'realities' },
 ];
 
 export type Tool = { name: string; blurb: string };
@@ -444,6 +446,210 @@ export const HUSTLES: Hustle[] = [
     ],
   },
   // <<< world_businesses
+  // >>> galaxy_businesses
+  {
+    id: 'g_gym', stage: 4, name: 'Black Hole Gym', blurb: 'You cannot skip leg day. Or leave.',
+    cost: 6e49, rate: 3.4e41, lp: 1e8,
+    tools: [
+      { name: 'Event Horizon Mirror', blurb: 'You look stretched. In a good way.' },
+      { name: 'Neutron Star Dumbbell', blurb: 'One spoonful weighs a mountain.' },
+      { name: 'Infinite Cardio', blurb: 'The treadmill bends space.' },
+      { name: 'Protein Nebula', blurb: 'Vanilla. Nine light years wide.' },
+    ],
+  },
+  {
+    id: 'g_drop', stage: 4, name: 'Lightspeed Logistics', blurb: 'Leaves before you order. Still 40 days.',
+    cost: 6.6e50, rate: 2.4e42, lp: 1.6e8,
+    tools: [
+      { name: 'Wormhole Warehouse', blurb: 'In one end, lost at the other.' },
+      { name: 'Return Rocket', blurb: 'Nobody has ever found the label.' },
+      { name: 'Moon Storage', blurb: 'Every moon. All full.' },
+      { name: 'Relative Tracking', blurb: 'It says "soon" at every speed.' },
+    ],
+  },
+  {
+    id: 'g_youtube', stage: 4, name: 'Starlight Network', blurb: 'Every star is now a notification.',
+    cost: 7.3e51, rate: 1.7e43, lp: 2.4e8,
+    tools: [
+      { name: 'Supernova Premieres', blurb: 'One night only. Obviously.' },
+      { name: 'Laugh Track in a Vacuum', blurb: 'Nobody can hear it.' },
+      { name: 'Constellation Thumbnails', blurb: 'They all make the shocked face.' },
+      { name: 'Rerun Radiation', blurb: 'Old episodes reach new planets daily.' },
+    ],
+  },
+  {
+    id: 'g_pod', stage: 4, name: 'Nebula Textiles', blurb: 'Gas, dust and a small logo.',
+    cost: 8e52, rate: 1.2e44, lp: 3.7e8,
+    tools: [
+      { name: 'Spacesuits With Drip', blurb: 'The drip is a coolant leak.' },
+      { name: 'Eight-Arm Hoodies', blurb: 'A huge market, it turns out.' },
+      { name: 'Comet Tail Scarves', blurb: 'Dry clean only. Near a sun.' },
+      { name: 'Zero Gravity Fit', blurb: 'Baggy in every direction.' },
+    ],
+  },
+  {
+    id: 'g_smma', stage: 4, name: 'Star Marketing Agency', blurb: 'You do ads for suns.',
+    cost: 8.8e53, rate: 8.5e44, lp: 5.8e8,
+    tools: [
+      { name: 'Rebrand of Darkness', blurb: 'It is called "premium black" now.' },
+      { name: 'Billboard Asteroids', blurb: 'Impressions guaranteed. On impact.' },
+      { name: 'Case Study: Andromeda', blurb: 'Reach up 2.5 million light years.' },
+      { name: 'Twinkle Funnels', blurb: 'The stars are blinking at your leads.' },
+    ],
+  },
+  {
+    id: 'g_trading', stage: 4, name: 'Galactic Exchange', blurb: 'Open in 400 billion time zones.',
+    cost: 9.7e54, rate: 6e45, lp: 8.9e8,
+    tools: [
+      { name: 'Dark Matter Futures', blurb: 'Nobody can see them. Nobody asked.' },
+      { name: 'Buy the Big Dipper', blurb: 'You finally bought the big one.' },
+      { name: 'Meteor Shower of Cash', blurb: 'Wear a helmet.' },
+      { name: 'Star Candles', blurb: 'All green. Some are dwarfs.' },
+    ],
+  },
+  {
+    id: 'g_aiaa', stage: 4, name: 'Android Civilisations', blurb: 'They built a temple. It is a data centre.',
+    cost: 1.1e56, rate: 4.2e46, lp: 1.4e9,
+    tools: [
+      { name: 'Planet-Sized Prompt', blurb: 'It begins with "please".' },
+      { name: 'Robot Ambassadors', blurb: 'They shake hands in every format.' },
+      { name: 'Sun-Powered Servers', blurb: 'The free tier is one sun.' },
+      { name: 'Electric Dreams', blurb: 'Mostly about your calendar.' },
+    ],
+  },
+  {
+    id: 'g_course', stage: 4, name: 'Alien Academy', blurb: 'They have six brains. They still bought it.',
+    cost: 1.2e57, rate: 3e47, lp: 2.1e9,
+    tools: [
+      { name: 'Telepathic Modules', blurb: 'You just think at them.' },
+      { name: 'Masterclass on Mars', blurb: 'Bring your own air.' },
+      { name: 'Abduct-a-Friend Discount', blurb: 'Twenty percent off, both ways.' },
+      { name: 'Diploma in Binary', blurb: 'It says 1.' },
+    ],
+  },
+  {
+    id: 'g_saas', stage: 4, name: 'Operating System for Stars', blurb: 'Have you tried turning the sun off?',
+    cost: 1.3e58, rate: 2.1e48, lp: 3.3e9,
+    tools: [
+      { name: 'Sunset Feature', blurb: 'Literally.' },
+      { name: 'Star Map Login', blurb: 'Select all squares with a supernova.' },
+      { name: 'Three Billion Year Update', blurb: 'Your planet will restart shortly.' },
+      { name: 'Warp Speed Tier', blurb: 'The basic tier is walking.' },
+    ],
+  },
+  {
+    id: 'g_circle', stage: 4, name: 'Galactic Council', blurb: 'Nine thousand species. One podcast.',
+    cost: 1.4e59, rate: 1.5e49, lp: 5.2e9,
+    tools: [
+      { name: 'Universal Translator', blurb: 'Everything comes out as "grind".' },
+      { name: 'Robes With Zips', blurb: 'Quarter-zip, of course.' },
+      { name: 'Veto Button', blurb: 'There is one. It is yours.' },
+      { name: 'Hologram Keynote', blurb: 'You were in the bath.' },
+    ],
+  },
+  // <<< galaxy_businesses
+  // >>> universe_businesses
+  {
+    id: 'u_gym', stage: 5, name: 'Big Bang Boot Camp', blurb: 'It all started with one burpee.',
+    cost: 6e62, rate: 7.1e52, lp: 7e9,
+    tools: [
+      { name: 'Expanding Universe Bulk', blurb: 'It never cuts.' },
+      { name: 'String Theory Bands', blurb: 'Eleven dimensions of burn.' },
+      { name: 'Rest Day Without Time', blurb: 'It lasts zero seconds. Or forever.' },
+      { name: 'Spotter From Next Door', blurb: 'It is you from another universe. Bigger.' },
+    ],
+  },
+  {
+    id: 'u_drop', stage: 5, name: 'Parallel Shipping', blurb: 'It arrived. In a different universe.',
+    cost: 6.6e63, rate: 5e53, lp: 1.1e10,
+    tools: [
+      { name: 'Infinite Inventory', blurb: 'Every product. Including the wrong ones.' },
+      { name: 'Second Delivery First', blurb: 'You already signed for this.' },
+      { name: 'Supplier Before Time', blurb: 'Still slow to reply.' },
+      { name: 'Refund Paradox', blurb: 'They got it back. They never paid.' },
+    ],
+  },
+  {
+    id: 'u_youtube', stage: 5, name: 'The Everything Channel', blurb: 'Every moment, with your face in the corner.',
+    cost: 7.3e64, rate: 3.5e54, lp: 1.7e10,
+    tools: [
+      { name: 'Skip Intro of Time', blurb: 'Straight to the good part: you.' },
+      { name: 'Autoplay Forever', blurb: 'Up next: the next universe.' },
+      { name: 'Comments From the Future', blurb: 'They say you fell off.' },
+      { name: 'Director\'s Cut of History', blurb: 'You are in every scene.' },
+    ],
+  },
+  {
+    id: 'u_pod', stage: 5, name: 'Fabric of Reality', blurb: 'It is a cotton blend.',
+    cost: 8e65, rate: 2.5e55, lp: 2.6e10,
+    tools: [
+      { name: 'Reversible Dimensions', blurb: 'Inside out is a second look.' },
+      { name: 'Size Infinity', blurb: 'Runs a little small.' },
+      { name: 'Care Label of the Cosmos', blurb: 'Do not tumble dry.' },
+      { name: 'Space-Time Seams', blurb: 'It already sold out tomorrow.' },
+    ],
+  },
+  {
+    id: 'u_smma', stage: 5, name: 'Ministry of Meaning', blurb: 'The meaning of life is now a slogan.',
+    cost: 8.8e66, rate: 1.7e56, lp: 4e10,
+    tools: [
+      { name: 'Destiny Retargeting', blurb: 'You will see it again.' },
+      { name: 'Logo on Every Atom', blurb: 'One tiny invoice each.' },
+      { name: 'Brand Voice of Thunder', blurb: 'Friendly, but loud.' },
+      { name: 'A/B Test of Reality', blurb: 'You live in version B.' },
+    ],
+  },
+  {
+    id: 'u_trading', stage: 5, name: 'Infinity Bank', blurb: 'Your balance is a sideways eight.',
+    cost: 9.7e67, rate: 1.2e57, lp: 6.3e10,
+    tools: [
+      { name: 'Money Before Money', blurb: 'You got in very early.' },
+      { name: 'Interest in Everything', blurb: 'Especially in you.' },
+      { name: 'Quantum Portfolio', blurb: 'Up and down until you look.' },
+      { name: 'Rounding Error Fund', blurb: 'It owns nine galaxies.' },
+    ],
+  },
+  {
+    id: 'u_aiaa', stage: 5, name: 'Simulation Department', blurb: 'You run the simulation. On a laptop.',
+    cost: 1.1e69, rate: 8.7e57, lp: 9.7e10,
+    tools: [
+      { name: 'Automated Free Will', blurb: 'One less thing to do.' },
+      { name: 'Backup of Everything', blurb: 'It is on a stick. Somewhere.' },
+      { name: 'Background Characters', blurb: 'They all say good morning.' },
+      { name: 'Agent for Your Agent', blurb: 'They have lunch without you.' },
+    ],
+  },
+  {
+    id: 'u_course', stage: 5, name: 'University of the Universe', blurb: 'It was right there in the name.',
+    cost: 1.2e70, rate: 6.1e58, lp: 1.5e11,
+    tools: [
+      { name: 'Entry Exam: Existing', blurb: 'Most people pass.' },
+      { name: 'Answers to Everything', blurb: 'Chapter 42 costs extra.' },
+      { name: 'Time Loop Cohort', blurb: 'Starts Monday. Every Monday.' },
+      { name: 'Professors You, You and You', blurb: 'From three timelines.' },
+    ],
+  },
+  {
+    id: 'u_saas', stage: 5, name: 'Reality 2.0', blurb: 'The beta had dinosaurs.',
+    cost: 1.3e71, rate: 4.3e59, lp: 2.3e11,
+    tools: [
+      { name: 'Dark Mode', blurb: 'It was already on.' },
+      { name: 'Physics Settings', blurb: 'Gravity is now a slider.' },
+      { name: 'Bug Fixes', blurb: 'Mosquitoes were one.' },
+      { name: 'Premium Colours', blurb: 'There are four new ones.' },
+    ],
+  },
+  {
+    id: 'u_circle', stage: 5, name: 'Council of Yous', blurb: 'Every version of you, in one chat.',
+    cost: 1.4e72, rate: 3e60, lp: 3.6e11,
+    tools: [
+      { name: 'Evil You', blurb: 'Has a better routine, sadly.' },
+      { name: 'Humble You', blurb: 'Nobody invites that one.' },
+      { name: 'Future You', blurb: 'Says thanks. Looks tired.' },
+      { name: 'The Original You', blurb: 'Still in the basement, on a laptop.' },
+    ],
+  },
+  // <<< universe_businesses
 ];
 export const stageOf = (x: { stage?: Stage }): Stage => x.stage ?? 0;
 
@@ -477,6 +683,14 @@ export const HOUSES: House[] = [
   { id: 'seas', stage: 3, name: 'The Seven Seas', blurb: 'You negotiated it down from eight.', cost: 3e42, lp: 7e8, mult: 260, accent: '#5fb7e0' },
   { id: 'orbit', stage: 3, name: 'Low Orbit', blurb: 'Great light. No permits.', cost: 1e47, lp: 2.5e9, mult: 400, accent: '#b98bff' },
   // <<< country_world_places
+  // >>> galaxy_universe_places
+  { id: 'galaxy', stage: 4, name: 'The {name} Way', blurb: 'The Milky Way was a dairy brand anyway.', cost: 3e50, lp: 1.4e10, mult: 650, accent: '#c79bff' },
+  { id: 'spiral', stage: 4, name: 'Spiral Arm Estates', blurb: 'A gated community. The gate is a nebula.', cost: 3e55, lp: 5e10, mult: 1000, accent: '#ff9ccc' },
+  { id: 'core', stage: 4, name: 'Galactic Core', blurb: 'There is a black hole. You call it the wine cellar.', cost: 1e60, lp: 1.8e11, mult: 1600, accent: '#ffd84a' },
+  { id: 'universe', stage: 5, name: '{name}verse', blurb: 'It had no owner. You checked twice.', cost: 3e63, lp: 9e11, mult: 2500, accent: '#7fe8e0' },
+  { id: 'edge', stage: 5, name: 'Edge of Everything', blurb: 'Sea view, except the sea is nothing.', cost: 3e68, lp: 3e12, mult: 4000, accent: '#8fb8ff' },
+  { id: 'outside', stage: 5, name: 'Outside the Universe', blurb: 'There is a door. It smells like soup.', cost: 1e73, lp: 1.1e13, mult: 6500, accent: '#ffb35c' },
+  // <<< galaxy_universe_places
 ];
 
 export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky' | 'orbit';
@@ -576,4 +790,36 @@ export const ITEMS: Item[] = [
   { id: 'goldenhour', name: 'Permanent Golden Hour', blurb: 'You moved the sun a little.', kind: 'sky', cost: 1.4e48, lp: 4.4e8, house: 15, income: 70 },
   { id: 'moon', name: 'Your Face on the Moon', blurb: 'The tides look up to you.', kind: 'orbit', cost: 1e49, lp: 6e8, house: 15, income: 120 },
   // <<< world_things
+  // >>> galaxy_things
+  { id: 'starname', name: 'Constellation of You', blurb: 'Connect the dots. It is your jawline.', kind: 'sky', cost: 8e50, lp: 8e8, house: 16, income: 150 },
+  { id: 'spaceyacht', name: 'Space Yacht', blurb: 'There is no water. That was never the point.', kind: 'orbit', cost: 5.7e51, lp: 1.1e9, house: 16, income: 180 },
+  { id: 'beltbuckle', name: 'Asteroid Belt With a Buckle', blurb: 'Designer. It holds the planets up.', kind: 'orbit', cost: 4.1e52, lp: 1.5e9, house: 16, income: 220 },
+  { id: 'alienfans', name: 'Alien Fan Club', blurb: 'Three hands each. All of them clapping.', kind: 'brand', cost: 2.9e53, lp: 2e9, house: 16, tap: 0.35 },
+  { id: 'lampshade', name: 'Lampshade for a Sun', blurb: 'The light was a bit harsh.', kind: 'landmark', cost: 2.1e54, lp: 2.7e9, house: 17, income: 300 },
+  { id: 'pluto', name: 'Pluto, but a Planet Again', blurb: 'You made one phone call.', kind: 'landmark', cost: 1.5e55, lp: 3.6e9, house: 17, income: 360 },
+  { id: 'supernova', name: 'Birthday Supernova', blurb: 'It is not your birthday.', kind: 'sky', cost: 1.1e56, lp: 4.9e9, house: 17, income: 450 },
+  { id: 'starlogo', name: 'Logo Across the Stars', blurb: 'Visible for 900 light years. In bold.', kind: 'brand', cost: 7.6e56, lp: 6.6e9, house: 17, income: 550 },
+  { id: 'wormhole', name: 'Private Wormhole', blurb: 'It goes to the gym car park.', kind: 'orbit', cost: 5.4e57, lp: 8.9e9, house: 17, income: 700 },
+  { id: 'ufos', name: 'Rental UFO', blurb: 'Bring your own cow.', kind: 'orbit', cost: 3.9e58, lp: 1.2e10, house: 18, tap: 0.4 },
+  { id: 'infinitypool', name: 'Black Hole Infinity Pool', blurb: 'Nobody has ever left a bad review.', kind: 'landmark', cost: 2.7e59, lp: 1.6e10, house: 18, income: 900 },
+  { id: 'galaxychain', name: 'Galaxy on a Chain', blurb: '24 carats. 200 billion stars.', kind: 'brand', cost: 2e60, lp: 2.2e10, house: 18, income: 1200 },
+  { id: 'nebulaface', name: 'Nebula of Your Face', blurb: 'Fourteen light years of cheekbone.', kind: 'sky', cost: 1.4e61, lp: 3e10, house: 18, income: 1600 },
+  { id: 'andromeda', name: 'Andromeda Merger', blurb: 'Two galaxies. One brand.', kind: 'landmark', cost: 1e62, lp: 4e10, house: 18, income: 2500 },
+  // <<< galaxy_things
+  // >>> universe_things
+  { id: 'spares', name: 'Spare Universes', blurb: 'In case you get bored of this one.', kind: 'orbit', cost: 8e63, lp: 5e10, house: 19, income: 1500 },
+  { id: 'bigbang', name: 'Big Bang Reboot', blurb: 'Same bang. Better lighting.', kind: 'sky', cost: 5.7e64, lp: 6.8e10, house: 19, income: 1800 },
+  { id: 'autograph', name: 'Your Autograph on Reality', blurb: 'Bottom right corner.', kind: 'brand', cost: 4.1e65, lp: 9.1e10, house: 19, income: 2200 },
+  { id: 'timewatch', name: 'Watch That Owns Time', blurb: 'It tells time what to do.', kind: 'landmark', cost: 2.9e66, lp: 1.2e11, house: 19, tap: 0.45 },
+  { id: 'goldinfinity', name: 'Infinity, but Gold', blurb: 'The normal one looked a bit plain.', kind: 'brand', cost: 2.1e67, lp: 1.7e11, house: 20, income: 3000 },
+  { id: 'hands', name: 'Hands Holding the Universe', blurb: 'They are yours. Fresh manicure.', kind: 'landmark', cost: 1.5e68, lp: 2.3e11, house: 20, income: 3600 },
+  { id: 'parking', name: 'Fourth Dimension Parking', blurb: 'You can park yesterday.', kind: 'landmark', cost: 1.1e69, lp: 3e11, house: 20, income: 4500 },
+  { id: 'rainbow', name: 'Rainbow Driveway', blurb: 'Four billion light years, then a garage.', kind: 'sky', cost: 7.6e69, lp: 4.1e11, house: 20, income: 5500 },
+  { id: 'dice', name: 'Loaded Dice', blurb: 'The universe plays. You win.', kind: 'orbit', cost: 5.4e70, lp: 5.6e11, house: 20, income: 7000 },
+  { id: 'boxcat', name: 'Cat in a Box', blurb: 'It is both rich and famous.', kind: 'brand', cost: 3.9e71, lp: 7.5e11, house: 21, tap: 0.5 },
+  { id: 'crown', name: 'Crown of Galaxies', blurb: 'Heavy. Worth it.', kind: 'landmark', cost: 2.7e72, lp: 1e12, house: 21, income: 9000 },
+  { id: 'snowglobe', name: 'Universe in a Snow Globe', blurb: 'Shake it for new stars.', kind: 'landmark', cost: 2e73, lp: 1.4e12, house: 21, income: 12000 },
+  { id: 'halo', name: 'Self-Awarded Halo', blurb: 'The committee was you.', kind: 'sky', cost: 1.4e74, lp: 1.9e12, house: 21, income: 16000 },
+  { id: 'giantyou', name: 'You, but Bigger Than Everything', blurb: 'Still five foot eight, officially.', kind: 'orbit', cost: 1e75, lp: 2.5e12, house: 21, income: 25000 },
+  // <<< universe_things
 ];

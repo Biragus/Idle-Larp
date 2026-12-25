@@ -40,6 +40,8 @@ const OPENING: Record<string, [string, string]> = {
   city: ['You bought a whole city. Whose name goes on the sign?', 'Your hustles keep earning. Now you run companies.'],
   country: ['One city was not enough, so you bought the country around it. The map needs a name.', 'Everything you own keeps earning. Now you run whole industries.'],
   world: ['You ran out of country. Earth has agreed to a rebrand.', 'Everything you own keeps earning. Now you run empires.'],
+  galaxy: ['Earth felt a bit small, so you bought the rest of the street. All 100 billion stars of it.', 'Everything you own keeps earning. Now you run federations.'],
+  universe: ['The seller asked which part you wanted. You said yes.', 'Everything you own keeps earning. Now you run realities.'],
 };
 
 export function MoveSheet({ house, onClose }: { house: number; onClose: () => void }) {
@@ -62,8 +64,8 @@ export function MoveSheet({ house, onClose }: { house: number; onClose: () => vo
 }
 
 const COMMENTS: [string, string][] = [
-  ['receipts.daily', 'thread: the "planet" is a painted beach ball'],
-  ['statue_inspector', 'it is chocolate. the foil is gold'],
+  ['receipts.daily', 'thread: the "universe" is a screensaver'],
+  ['cosmic_landlord', 'he is three months behind on the galaxy'],
   ['former_mayor', 'he paid me in prop money'],
   ['student_0417', 'module 4 was just him breathing'],
   ['grandma', 'dinner is ready sweetheart'],

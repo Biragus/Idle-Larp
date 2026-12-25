@@ -29,6 +29,14 @@ const CASH: Story[][] = [[
   { icon: 'ev_viral', title: 'The whole planet liked your post', text: 'Eight billion likes. One comment: "ok".' },
   { icon: 'ev_mail', title: 'Aliens replied to your DM', text: 'They asked for your rates. They paid in advance.' },
   { icon: 'ev_deal', title: 'The equator got a sponsor', text: 'Forty thousand kilometres of ad space.' },
+], [
+  { icon: 'ev_viral', title: 'You are trending in nine star systems', text: 'In one of them it is a cooking video.' },
+  { icon: 'ev_mail', title: 'A letter from a distant sun', text: 'It took 4,000 years. There is cash in it.' },
+  { icon: 'ev_deal', title: 'A comet wants to rep your brand', text: 'Great reach. It only posts every 76 years.' },
+], [
+  { icon: 'ev_viral', title: 'Every version of you liked it', text: 'Infinite likes. All from the same guy.' },
+  { icon: 'ev_mail', title: 'A refund from the beginning of time', text: 'You were charged twice for light.' },
+  { icon: 'ev_deal', title: 'Nothingness got a sponsor', text: 'A lot of empty space. Premium placement.' },
 ]];
 const LP: Story[][] = [[
   { icon: 'ev_mic', title: 'A podcast wants you on', text: 'They need a guest by four. They have asked everyone.' },
@@ -46,6 +54,14 @@ const LP: Story[][] = [[
   { icon: 'ev_mic', title: 'You spoke for all of humanity', text: 'Humanity has asked for a follow-up call.' },
   { icon: 'ev_tick', title: 'Earth is now a verified planet', text: 'Mars is still waiting to hear back.' },
   { icon: 'ev_fan', title: 'The whales learned your name', text: 'They sing it. It takes forty minutes.' },
+], [
+  { icon: 'ev_mic', title: 'You opened the galactic summit', text: 'You opened with a discount code.' },
+  { icon: 'ev_tick', title: 'A black hole follows you now', text: 'It follows everyone eventually. Still counts.' },
+  { icon: 'ev_fan', title: 'A species named a season after you', text: 'It is the short, loud one.' },
+], [
+  { icon: 'ev_mic', title: 'The universe asked for your advice', text: 'You told it to wake up at 5.' },
+  { icon: 'ev_tick', title: 'You were confirmed to exist', text: 'Very few people get it in writing.' },
+  { icon: 'ev_fan', title: 'Time stopped to take a selfie', text: 'It said to say hi to your grandma.' },
 ]];
 
 const pick = <X,>(list: readonly X[], rng: () => number) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];

@@ -170,7 +170,7 @@ test('each stage opens on its first place and its businesses wait for it', () =>
   for (const stage of STAGES.keys()) {
     if (!stage) continue;
     const at = HOUSES.findIndex((h) => stageOf(h) === stage), h = HUSTLES.find((x) => stageOf(x) === stage)!;
-    const before = fresh({ house: at - 1, money: 1e60, bonusLp: 1e12 });
+    const before = fresh({ house: at - 1, money: 1e80, bonusLp: 1e14 });
     assert.equal(L.buyLevels(before, h, 1), before, h.id);
     const after = L.buyHouse(before);
     assert.equal(L.stageNow(after), stage);
@@ -184,4 +184,10 @@ test('names fit every kind of place and thing', () => {
   const name = (id: string, who: string) => L.placeName([...HOUSES, ...ITEMS].find((x) => x.id === id)!, who);
   assert.deepEqual(['country', 'town', 'world'].map((id) => name(id, 'Dave')), ['Daveland', 'Town of Dave', 'Planet Dave']);
   assert.deepEqual(['country', 'town', 'world'].map((id) => name(id, '')), ['Yourland', 'Town of You', 'Planet You']);
+  assert.deepEqual(['galaxy', 'universe'].map((id) => [name(id, 'Dave'), name(id, '')]), [['The Dave Way', 'The You Way'], ['Daveverse', 'Yourverse']]);
+});
+
+test('every price in the game has a short name, not an exponent', () => {
+  for (const x of [...HOUSES, ...HUSTLES, ...ITEMS]) assert.match(short(x.cost), /^[\d.]+[A-Za-z]*$/, x.id);
+  assert.match(short(1e80), /^100Qt$/);
 });

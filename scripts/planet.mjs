@@ -226,7 +226,7 @@ export const worldPlaces = {
 };
 
 const ANGLES = [40, 66, 92, 118, 144, 216, 242, 268, 294, 320];
-const EMPIRE = [['#e8606a', '#ff9a9a'], ['#c99a62', '#ecc890'], ['#e8384f', '#ff8a90'], ['#e9e0cc', '#ffffff'], ['#f0983a', '#ffc27a'], ['#c9d4e2', '#ffffff'], ['#8fa0ba', '#c4d2e6'], ['#7a6fe0', '#aaa2ff'], ['#f08ac0', '#ffc0de'], ['#ffd84a', '#fff3c4']];
+export const EMPIRE = [['#e8606a', '#ff9a9a'], ['#c99a62', '#ecc890'], ['#e8384f', '#ff8a90'], ['#e9e0cc', '#ffffff'], ['#f0983a', '#ffc27a'], ['#c9d4e2', '#ffffff'], ['#8fa0ba', '#c4d2e6'], ['#7a6fe0', '#aaa2ff'], ['#f08ac0', '#ffc0de'], ['#ffd84a', '#fff3c4']];
 /** Towers so tall they stick out of the planet. Longer from level 25. */
 export function empire(i, tier) {
   const p = scene(), q = ((ANGLES[i] - 90) * Math.PI) / 180, len = tier ? 15 : 8, [c, hi] = EMPIRE[i];
@@ -328,7 +328,7 @@ const empireIcon = (i) => { const p = new Px(18, 18), [c, hi] = EMPIRE[i]; p.ova
 export { empireIcon, industryIcon };
 
 /** Icons cut from the full-size sprites: [things, name, x, y, size]; bigger cuts are halved. */
-const cut = (p, x, y, w) => { const c = p.crop(x, y, w, w); if (w <= 18) return c; const k = w / 18, o = new Px(18, 18); for (let j = 0; j < 18; j++) for (let i = 0; i < 18; i++) o.set(i, j, c.get(Math.floor((i + 0.5) * k), Math.floor((j + 0.5) * k))); return o; };
+export const cut = (p, x, y, w) => { const c = p.crop(x, y, w, w); if (w <= 18) return c; const k = w / 18, o = new Px(18, 18); for (let j = 0; j < 18; j++) for (let i = 0; i < 18; i++) o.set(i, j, c.get(Math.floor((i + 0.5) * k), Math.floor((j + 0.5) * k))); return o; };
 export function icons(face) {
   const c = countryThings(face), w = worldThings(face), own = (draw) => { const p = new Px(18, 18); draw(p); return p.outline(OUT); };
   return {

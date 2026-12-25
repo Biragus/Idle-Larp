@@ -8,7 +8,7 @@ import { act, feedback, getState, useGame } from '../store';
 import { C, FONT, T } from './kit';
 
 /** When the view is shorter than the scene: what to centre on, and the highest thing never to cut off. One per stage. */
-const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }, { focus: 124, keep: 92 }, { focus: 122, keep: 92 }];
+const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }, { focus: 124, keep: 92 }, { focus: 122, keep: 92 }, { focus: 124, keep: 92 }, { focus: 126, keep: 92 }];
 const WEB = Platform.OS === 'web';
 
 const outfitOf = (has: (id: string) => boolean) => (has('suit') ? 3 : has('quarterzip') ? 2 : has('hoodie') ? 1 : 0);
@@ -83,8 +83,26 @@ function worldLayers(s: GameState, frame: 0 | 1): ArtName[] {
   ];
 }
 
+function galaxyLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const { own, place, works } = owned(s);
+  return [
+    'deepspace', ...own('galaxychain', 'starname', 'nebulaface', 'supernova', 'starlogo', 'pluto', 'lampshade', 'spaceyacht'),
+    'galaxy', ...own('andromeda'), `twinkle_${frame}`, ...place('spiral', 'core'), ...own('infinitypool', 'beltbuckle'),
+    ...works(4, 'federation'), ...own('ufos', 'alienfans', 'wormhole'), ...place('galaxy'),
+  ];
+}
+
+function universeLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const { own, place, works } = owned(s);
+  return [
+    'voidspace', `sparks_${frame}`, ...own('giantyou', 'halo', 'goldinfinity', 'spares', 'dice', 'timewatch', 'parking', 'rainbow'),
+    'bubble', ...own('bigbang', 'autograph', 'snowglobe'), ...works(5, 'reality'), ...own('crown', 'hands'),
+    ...place('outside'), ...own('boxcat'), ...place('edge', 'universe'),
+  ];
+}
+
 /** Sprites for this state, back to front. */
-const LAYERS = [roomLayers, cityLayers, countryLayers, worldLayers];
+const LAYERS = [roomLayers, cityLayers, countryLayers, worldLayers, galaxyLayers, universeLayers];
 const layers = (s: GameState, frame: 0 | 1) => LAYERS[stageNow(s)](s, frame);
 
 type SignAt = { id: string; box: [x: number, y: number, w: number, h: number]; size: number };
@@ -94,6 +112,8 @@ const SIGNS: SignAt[][] = [
   [{ id: 'city', box: [10, 166, 39, 11], size: 8 }],
   [{ id: 'country', box: [39, 181, 66, 11], size: 11 }, { id: 'town', box: [89, 157, 40, 8], size: 7 }],
   [{ id: 'world', box: [32, 187, 80, 11], size: 11 }],
+  [{ id: 'galaxy', box: [32, 187, 80, 11], size: 11 }],
+  [{ id: 'universe', box: [32, 187, 80, 11], size: 11 }],
 ];
 
 /** Shrinks to fit its sign. */

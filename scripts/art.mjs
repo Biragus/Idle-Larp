@@ -1,6 +1,7 @@
 // Draws every sprite in the game. `npm run art` rewrites assets/art and src/art.ts.
 import fs from 'node:fs';
 import * as city from './city.mjs';
+import * as cosmos from './cosmos.mjs';
 import * as planet from './planet.mjs';
 import { Px } from './px.mjs';
 
@@ -497,6 +498,18 @@ for (const id of ['world', 'seas', 'orbit']) save(`thumb_${id}`, planet.worldThu
   save(`icon_n_${k}`, planet.industryIcon(i), 8); save(`icon_w_${k}`, planet.empireIcon(i), 8);
 });
 for (const [k, p] of Object.entries(planet.icons(face))) save(`icon_${k}`, p, 8);
+
+// galaxy and universe
+save('deepspace', cosmos.deepspace(), S, true); save('galaxy', cosmos.galaxy()); save('voidspace', cosmos.voidspace(), S, true); save('bubble', cosmos.bubble());
+group('place', cosmos.galaxyPlaces); group('place', cosmos.universePlaces); group('item', cosmos.galaxyThings(face)); group('item', cosmos.universeThings(face));
+twoFrames('twinkle', cosmos.twinkle); twoFrames('sparks', cosmos.sparks);
+for (const id of ['galaxy', 'spiral', 'core']) save(`thumb_${id}`, cosmos.galaxyThumb(id), 2, true);
+for (const id of ['universe', 'edge', 'outside']) save(`thumb_${id}`, cosmos.universeThumb(id), 2, true);
+['gym', 'drop', 'youtube', 'pod', 'smma', 'trading', 'aiaa', 'course', 'saas', 'circle'].forEach((k, i) => {
+  for (const t of [0, 1]) { save(`federation_${i}_${t}`, cosmos.federation(i, t)); save(`reality_${i}_${t}`, cosmos.reality(i, t)); }
+  save(`icon_g_${k}`, cosmos.federationIcon(i), 8); save(`icon_u_${k}`, cosmos.realityIcon(i), 8);
+});
+for (const [k, p] of Object.entries(cosmos.icons(face))) save(`icon_${k}`, p, 8);
 
 // app icon, adaptive icon, splash, favicon
 const hero = () => scene().stamp(person(0, 1, 0), 0, 0).stamp(head(false, 1, 1, 1), 0, 0).crop(74, 70, 40, 40);

@@ -9,9 +9,10 @@ import { Bar, Box, Btn, C, Icon, T } from './kit';
 
 /** Section order: this stage's kinds first. */
 const HOME: ItemKind[] = ['look', 'fit', 'setup', 'flex'], BIG: ItemKind[] = ['landmark', 'brand', 'sky', 'orbit'];
-const KINDS = [[...HOME, ...BIG], [...BIG, ...HOME], [...BIG, ...HOME], ['orbit', 'landmark', 'brand', 'sky', ...HOME] as ItemKind[]];
+const SPACE: ItemKind[] = ['orbit', 'landmark', 'brand', 'sky', ...HOME];
+const KINDS = [[...HOME, ...BIG], [...BIG, ...HOME], [...BIG, ...HOME], SPACE, SPACE, SPACE];
 
-const effect = (i: Item) => (i.income ? `+${Math.round(i.income * 100)}% income` : `Taps pay +${Math.round((i.tap ?? 0) * 100)}% of $/s`);
+const effect = (i: Item) => (i.income ? `+${short(Math.round(i.income * 100))}% income` : `Taps pay +${Math.round((i.tap ?? 0) * 100)}% of $/s`);
 
 const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
   const { house, lp, rich, name } = useGame((s) => ({ house: s.house, name: s.name, lp: larpPower(s), rich: s.money >= (nextHouse(s)?.cost ?? Infinity) }));
