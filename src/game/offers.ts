@@ -1,0 +1,46 @@
+// Random good news. The reward is only paid once the player has watched a video ad.
+import { income, nextHouse, type GameState } from './logic.ts';
+
+export type Reward = { kind: 'cash' | 'lp'; amount: number };
+type Story = { icon: string; title: string; text: string };
+export type Offer = Story & { reward: Reward };
+
+/** Seconds before the first offer, then the range between offers. */
+export const FIRST_OFFER_S = 90;
+export const OFFER_GAP_S: [number, number] = [150, 300];
+/** How long the icon waits to be tapped. */
+export const OFFER_LIFE_S = 60;
+const MIN_CASH = 100;
+const CASH_MINUTES = [5, 10, 15];
+
+const CASH: Story[] = [
+  { icon: 'ev_viral', title: 'Your reel went viral', text: 'Two million people watched you point at text.' },
+  { icon: 'ev_mail', title: 'Birthday card from grandma', text: 'It is not your birthday. She just believes in you.' },
+  { icon: 'ev_deal', title: 'Brand deal in your DMs', text: 'A teeth whitening company thinks you are somebody.' },
+];
+const LP: Story[] = [
+  { icon: 'ev_mic', title: 'A podcast wants you on', text: 'They need a guest by four. They have asked everyone.' },
+  { icon: 'ev_tick', title: 'You got verified', text: 'It costs eight dollars, but nobody has to know.' },
+  { icon: 'ev_fan', title: 'Someone recognised you', text: 'They thought you were somebody else. You signed anyway.' },
+];
+
+const pick = <X,>(list: readonly X[], rng: () => number) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];
+
+/** +5 or +10 early on, then 1% or 2% of what the next home needs, so it stays worth a video. */
+export function lpReward(nextLp: number, big: boolean): number {
+  return Math.max(5, Math.floor((nextLp * 0.01) / 5) * 5) * (big ? 2 : 1);
+}
+
+export function rollOffer(s: GameState, rng: () => number = Math.random): Offer {
+  const next = nextHouse(s);
+  if (next && rng() < 0.5) return { ...pick(LP, rng), reward: { kind: 'lp', amount: lpReward(next.lp, rng() < 0.5) } };
+  const amount = Math.floor(Math.max(MIN_CASH, income(s) * 60 * pick(CASH_MINUTES, rng)));
+  return { ...pick(CASH, rng), reward: { kind: 'cash', amount } };
+}
+
+export function claim(s: GameState, r: Reward): GameState {
+  if (r.kind === 'lp') return { ...s, bonusLp: s.bonusLp + r.amount };
+  return { ...s, money: s.money + r.amount, runEarned: s.runEarned + r.amount };
+}
+
+export const offerGap = (rng: () => number = Math.random) => OFFER_GAP_S[0] + rng() * (OFFER_GAP_S[1] - OFFER_GAP_S[0]);

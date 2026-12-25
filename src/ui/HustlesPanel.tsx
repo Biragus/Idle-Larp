@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { HUSTLES } from '../game/data.ts';
 import { cash } from '../game/format.ts';
 import { buyLevels, buyTool, levelOf, nextTool, perLevel, quote, toolsOf, visibleHustles, type BuyAmount, type GameState } from '../game/logic.ts';
-import { act, buzz } from '../store';
+import { act, feedback } from '../store';
 import { Box, Btn, C, Icon, T } from './kit';
 
 const AMOUNTS: BuyAmount[] = [1, 10, 'max'];
@@ -35,7 +35,7 @@ export function HustlesPanel({ s }: { s: GameState }) {
                   <T size={13} color={C.larp}>{`+${cash(perLevel(s, h) * q.count)}/s  +${h.lp * q.count} LP`}</T>
                 </View>
                 <Btn label={cash(q.cost)} sub={level ? `Level +${q.count}` : 'Start'} disabled={q.cost > s.money}
-                  onPress={() => { if (act((g) => buyLevels(g, h, amount))) buzz('buy'); }} />
+                  onPress={() => { if (act((g) => buyLevels(g, h, amount))) feedback('buy'); }} />
               </View>
               {level > 0 && (
                 <View style={{ backgroundColor: C.bg, padding: 8, gap: 6 }}>
@@ -46,7 +46,7 @@ export function HustlesPanel({ s }: { s: GameState }) {
                         <T size={13} color={C.dim}>{tool.blurb}</T>
                       </View>
                       {tool.unlocked
-                        ? <Btn label={cash(tool.cost)} sub="Doubles it" disabled={tool.cost > s.money} onPress={() => { if (act((g) => buyTool(g, h))) buzz('buy'); }} />
+                        ? <Btn label={cash(tool.cost)} sub="Doubles it" disabled={tool.cost > s.money} onPress={() => { if (act((g) => buyTool(g, h))) feedback('buy'); }} />
                         : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="lock" size={20} /><T size={14} color={C.dim}>{`Level ${tool.level}`}</T></View>}
                     </View>
                   ) : <T size={14} color={C.gold}>Fully automated. You do nothing here.</T>}

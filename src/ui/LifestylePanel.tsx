@@ -3,7 +3,7 @@ import { ART, type ArtName } from '../art';
 import { HOUSES, ITEMS, KIND_LABEL, type Item, type ItemKind } from '../game/data.ts';
 import { cash, short } from '../game/format.ts';
 import { buyHouse, buyItem, canExpose, cloutGain, CLOUT_BONUS, larpPower, nextHouse, type GameState } from '../game/logic.ts';
-import { act, buzz } from '../store';
+import { act, feedback } from '../store';
 import { Bar, Box, Btn, C, Icon, T } from './kit';
 
 const effect = (i: Item) => (i.income ? `+${Math.round(i.income * 100)}% income` : `Taps pay +${Math.round((i.tap ?? 0) * 100)}% of $/s`);
@@ -26,7 +26,7 @@ export function LifestylePanel({ s, onMove, onExpose }: { s: GameState; onMove: 
               <T size={13} color={C.larp}>{`All income x${+(next.mult / HOUSES[s.house].mult).toFixed(2)}`}</T>
             </View>
             <Btn label={cash(next.cost)} sub={lp < next.lp ? 'Locked' : 'Move in'} disabled={lp < next.lp || next.cost > s.money}
-              onPress={() => { if (act(buyHouse)) { buzz('big'); onMove(); } }} />
+              onPress={() => { if (act(buyHouse)) { feedback('big'); onMove(); } }} />
           </View>
           <View style={{ gap: 3 }}>
             <T size={13} color={C.dim}>{lp < next.lp ? `Needs ${short(next.lp)} Larp Power, you have ${short(lp)}` : 'Your larp is convincing enough'}</T>
@@ -58,7 +58,7 @@ export function LifestylePanel({ s, onMove, onExpose }: { s: GameState; onMove: 
                     <T size={13} color={C.larp}>{`${effect(i)}  +${short(i.lp)} LP`}</T>
                   </View>
                   {owned ? <T size={15} color={C.money}>Owned</T>
-                    : !locked && <Btn label={cash(i.cost)} disabled={i.cost > s.money} onPress={() => { if (act((g) => buyItem(g, i))) buzz('buy'); }} />}
+                    : !locked && <Btn label={cash(i.cost)} disabled={i.cost > s.money} onPress={() => { if (act((g) => buyItem(g, i))) feedback('buy'); }} />}
                 </Box>
               );
             })}

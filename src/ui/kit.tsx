@@ -31,13 +31,13 @@ export function Bar({ value, color }: { value: number; color: string }) {
   );
 }
 
-export function Btn({ label, sub, onPress, disabled, tone = 'buy', style }: {
-  label: string; sub?: string; onPress: () => void; disabled?: boolean; tone?: 'buy' | 'bad' | 'plain'; style?: StyleProp<ViewStyle>;
+export function Btn({ label, sub, onPress, disabled, tone = 'buy', style, accessibilityLabel }: {
+  label: string; sub?: string; onPress: () => void; disabled?: boolean; tone?: 'buy' | 'bad' | 'plain'; style?: StyleProp<ViewStyle>; accessibilityLabel?: string;
 }) {
   const [hi, lo] = disabled ? [C.off, C.offLo] : tone === 'bad' ? [C.bad, C.badLo] : tone === 'plain' ? [C.raised, C.line] : [C.buy, C.buyLo];
   return (
     <Pressable
-      onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }}
+      onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [{
         minHeight: 46, minWidth: 92, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
         backgroundColor: hi, borderWidth: 3, borderColor: C.ink, borderBottomWidth: pressed ? 3 : 6, borderBottomColor: pressed ? C.ink : lo,

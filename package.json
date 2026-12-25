@@ -7,6 +7,9 @@
     "@expo/metro-runtime": "~58.0.19",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
+    "expo-audio": "~58.0.12",
+    "expo-dev-client": "~58.0.23",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-splash-screen": "~58.0.16",
@@ -14,6 +17,7 @@
     "react": "19.3.0",
     "react-dom": "^19.3.0",
     "react-native": "0.88.2",
+    "react-native-google-mobile-ads": "^17.6.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-web": "^0.21.4"
   },
@@ -23,7 +27,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --go",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
@@ -31,7 +35,9 @@
     "sim": "node --experimental-strip-types scripts/simulate.ts",
     "test": "node --experimental-strip-types --test \"tests/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export --platform web && node scripts/single-file.mjs"
+    "build:web": "expo export --platform web && node scripts/single-file.mjs",
+    "dev": "expo start --dev-client",
+    "sound": "node scripts/sound.mjs"
   },
   "private": true
 }

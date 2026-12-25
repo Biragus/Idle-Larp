@@ -3,6 +3,7 @@ import test from 'node:test';
 import { HOUSES, HUSTLES, ITEMS } from '../src/game/data.ts';
 import { cash, duration, short } from '../src/game/format.ts';
 import * as L from '../src/game/logic.ts';
+import * as O from '../src/game/offers.ts';
 
 const fresh = (over: Partial<L.GameState> = {}) => ({ ...L.newGame(0), ...over });
 const gym = HUSTLES[0];
@@ -80,4 +81,30 @@ test('numbers read well and never round up', () => {
   assert.deepEqual([0, 0.3, 9.99, 15, 999.9, 1000, 1999, 12345, 999999, 1e6, 3.8e9].map(short), ['0', '0.3', '9.9', '15', '999', '1K', '1.99K', '12.3K', '999K', '1M', '3.80B']);
   assert.equal(cash(150e3), '$150K');
   assert.deepEqual([45, 90, 3600, 5400].map(duration), ['45s', '2m', '1h', '1h 30m']);
+});
+
+test('offers pay $ worth minutes of income, or +5/+10 Larp Power early on', () => {
+  const s = fresh({ levels: { gym: 10 } });
+  const seen = new Set<string>();
+  for (let i = 0; i < 400; i++) {
+    const r = O.rollOffer(s).reward;
+    seen.add(`${r.kind}${r.amount}`);
+  }
+  assert.deepEqual([...seen].sort(), ['cash1800', 'cash2700', 'cash900', 'lp10', 'lp5']);
+  assert.equal(O.rollOffer(fresh(), () => 0.99).reward.amount, 100, 'broke players still get something');
+  assert.deepEqual(HOUSES.slice(1).map((h) => O.lpReward(h.lp, false)), [5, 5, 5, 25, 75, 190]);
+});
+
+test('claimed Larp Power counts, saves, and is lost when exposed', () => {
+  const s = O.claim(fresh({ house: HOUSES.length - 1 }), { kind: 'lp', amount: 10 });
+  assert.equal(L.larpPower(s), 10);
+  assert.equal(L.parseSave(JSON.stringify(s), 0)!.bonusLp, 10);
+  assert.equal(L.larpPower(L.getExposed(s, 0)), 0);
+  assert.equal(O.rollOffer(s, () => 0).reward.kind, 'cash', 'no home left, so no Larp Power offers');
+});
+
+test('saves from before sound and offers still load', () => {
+  const { bonusLp, sound, music, ...old } = fresh({ money: 7 });
+  const s = L.parseSave(JSON.stringify(old), 0)!;
+  assert.deepEqual([s.money, s.bonusLp, s.sound, s.music], [7, 0, true, true]);
 });

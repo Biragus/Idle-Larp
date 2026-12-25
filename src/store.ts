@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
-import { earn, income, newGame, offlineEarnings, parseSave, type GameState } from './game/logic.ts';
+import { play, setMusic, type Sfx } from './audio';
+import { earn, income, newGame, offlineEarnings, parseSave, type GameState, type Prefs } from './game/logic.ts';
 
 const KEY = 'idle-larp:save';
 const TICK_MS = 100;
@@ -38,7 +39,9 @@ export function act(rule: (s: GameState) => GameState): boolean {
 
 export function clearAway() { away = null; publish(); }
 
-export function buzz(kind: 'tap' | 'buy' | 'big') {
+/** Sound and vibration for something that just happened. */
+export function feedback(kind: Sfx) {
+  if (state.sound) play(kind);
   if (!state.haptics || Platform.OS === 'web') return;
   const p = kind === 'tap' ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     : kind === 'buy' ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -78,7 +81,14 @@ export async function start() {
   if (now - state.lastSeen > AWAY_S * 1000) comeBack(state.lastSeen, now);
   ready = true;
   last = now;
+  setMusic(state.music);
   publish();
+}
+
+export function setPref(key: keyof Prefs, on: boolean) {
+  act((s) => ({ ...s, [key]: on }));
+  if (key === 'music') setMusic(on);
+  save();
 }
 
 /** Starts the clock and autosave; returns a stop function. */

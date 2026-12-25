@@ -7,9 +7,9 @@ const js = fs.readdirSync(`${dist}_expo/static/js/web`).filter((f) => f.endsWith
 if (js.length !== 1) throw new Error(`expected one bundle, found ${js.length}`);
 let code = fs.readFileSync(`${dist}_expo/static/js/web/${js[0]}`, 'utf8');
 let n = 0;
-code = code.replace(/"(\/assets\/[^"]+\.(png|ttf))"/g, (_, file, ext) => {
+code = code.replace(/"(\/assets\/[^"]+\.(png|ttf|wav))"/g, (_, file, ext) => {
   n++;
-  return JSON.stringify(`data:${ext === 'png' ? 'image/png' : 'font/ttf'};base64,${fs.readFileSync(path.join(dist, decodeURI(file))).toString('base64')}`);
+  return JSON.stringify(`data:${{ png: 'image/png', ttf: 'font/ttf', wav: 'audio/wav' }[ext]};base64,${fs.readFileSync(path.join(dist, decodeURI(file))).toString('base64')}`);
 });
 if (!n) throw new Error('no assets were inlined');
 code = code.replace(/<\/script/gi, '<\\/script');

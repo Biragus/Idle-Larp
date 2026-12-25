@@ -7,10 +7,11 @@ import { Pressable, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HUSTLES, ITEMS } from './src/game/data.ts';
 import { buyHouse, buyItem, buyTool, cloutGain, CLOUT_BONUS, getExposed, type GameState } from './src/game/logic.ts';
-import { act, buzz, clearAway, run, save, start, useGame } from './src/store';
+import { act, feedback, clearAway, run, save, start, useGame } from './src/store';
 import { HustlesPanel } from './src/ui/HustlesPanel';
 import { C, Icon, T } from './src/ui/kit';
 import { LifestylePanel } from './src/ui/LifestylePanel';
+import { OfferIcon, OfferSheets, useOffers } from './src/ui/Offers';
 import { AwaySheet, ExposeSheet, MoveSheet } from './src/ui/Overlay';
 import { Scene } from './src/ui/Scene';
 import { SettingsPanel } from './src/ui/SettingsPanel';
@@ -33,11 +34,15 @@ function Game() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab | null>(null);
   const [sheet, setSheet] = useState<'move' | 'expose' | null>(null);
+  const offers = useOffers(s);
   const dot = alerts(s);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
       <TopBar s={s} />
-      <View style={{ flex: tab ? 5 : 1, minHeight: 0 }}><Scene s={s} /></View>
+      <View style={{ flex: tab ? 5 : 1, minHeight: 0 }}>
+        <Scene s={s} />
+        <OfferIcon offers={offers} />
+      </View>
       {tab && (
         <View style={{ flex: 8, minHeight: 0, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
           {tab === 'hustles' && <HustlesPanel s={s} />}
@@ -59,8 +64,9 @@ function Game() {
       {sheet === 'move' && <MoveSheet house={s.house} onClose={() => { setSheet(null); setTab(null); }} />}
       {sheet === 'expose' && (
         <ExposeSheet gain={Math.round(cloutGain(s) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
-          onConfirm={() => { act((g) => getExposed(g, Date.now())); save(); buzz('big'); setSheet(null); setTab(null); }} />
+          onConfirm={() => { act((g) => getExposed(g, Date.now())); save(); feedback('exposed'); setSheet(null); setTab(null); }} />
       )}
+      <OfferSheets offers={offers} />
       {away && <AwaySheet away={away} onClose={clearAway} />}
     </View>
   );

@@ -4,7 +4,7 @@ import { ART, SCENE_H, SCENE_W, type ArtName } from '../art';
 import { HOUSES } from '../game/data.ts';
 import { cash } from '../game/format.ts';
 import { bodyStage, income, tap, tapValue, type GameState } from '../game/logic.ts';
-import { act, buzz } from '../store';
+import { act, feedback } from '../store';
 import { C, FONT, T } from './kit';
 
 /** When the view is shorter than the room, centre on the desk but never cut off his head. */
@@ -71,7 +71,7 @@ export function Scene({ s }: { s: GameState }) {
   const grind = (x = box.w / 2, y = box.h / 2) => {
     const text = '+' + cash(tapValue(s));
     act(tap);
-    buzz('tap');
+    feedback('tap');
     setFrame((f) => (f ? 0 : 1));
     setPops((p) => [...p.slice(-11), { id: nextId.current++, x, y, text }]);
   };

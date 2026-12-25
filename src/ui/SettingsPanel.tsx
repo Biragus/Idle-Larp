@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView, View } from 'react-native';
+import * as ads from '../ads';
 import { cash, short } from '../game/format.ts';
-import { cloutMult, newGame, type GameState } from '../game/logic.ts';
-import { act, buzz, save } from '../store';
+import { cloutMult, newGame, prefsOf, type GameState, type Prefs } from '../game/logic.ts';
+import { act, feedback, save, setPref } from '../store';
 import { Box, Btn, C, T } from './kit';
+
+const PREFS: [keyof Prefs, string][] = [['music', 'Music'], ['sound', 'Sound effects'], ...(Platform.OS === 'web' ? [] : [['haptics', 'Vibration'] as [keyof Prefs, string]])];
 
 const Row = ({ k, v }: { k: string; v: string }) => (
   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}><T color={C.dim}>{k}</T><T>{v}</T></View>
@@ -11,12 +14,20 @@ const Row = ({ k, v }: { k: string; v: string }) => (
 
 export function SettingsPanel({ s }: { s: GameState }) {
   const [sure, setSure] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  useEffect(() => { ads.needsPrivacyButton().then(setPrivacy); }, []);
   return (
     <ScrollView contentContainerStyle={{ padding: 10, gap: 8 }}>
       <T size={20}>Settings</T>
-      <Box style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <T style={{ flex: 1 }}>Vibration</T>
-        <Btn tone={s.haptics ? 'buy' : 'plain'} label={s.haptics ? 'On' : 'Off'} onPress={() => { act((g) => ({ ...g, haptics: !g.haptics })); buzz('buy'); }} />
+      <Box style={{ gap: 8 }}>
+        {PREFS.map(([key, label]) => (
+          <View key={key} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <T style={{ flex: 1 }}>{label}</T>
+            <Btn tone={s[key] ? 'buy' : 'plain'} label={s[key] ? 'On' : 'Off'} accessibilityLabel={`${label}: ${s[key] ? 'on' : 'off'}`}
+              onPress={() => { setPref(key, !s[key]); feedback('buy'); }} />
+          </View>
+        ))}
+        {privacy && <Btn tone="plain" label="Ad privacy choices" onPress={() => { ads.openPrivacy(); }} />}
       </Box>
       <Box style={{ gap: 6 }}>
         <Row k="Earned this life" v={cash(s.runEarned)} />
@@ -29,7 +40,7 @@ export function SettingsPanel({ s }: { s: GameState }) {
         {sure ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Btn style={{ flex: 1 }} tone="plain" label="Keep playing" onPress={() => setSure(false)} />
-            <Btn style={{ flex: 1 }} tone="bad" label="Delete it all" onPress={() => { act(() => newGame(Date.now())); save(); setSure(false); }} />
+            <Btn style={{ flex: 1 }} tone="bad" label="Delete it all" onPress={() => { act((g) => ({ ...newGame(Date.now()), ...prefsOf(g) })); save(); setSure(false); }} />
           </View>
         ) : <Btn tone="plain" label="Reset game" onPress={() => setSure(true)} />}
       </Box>

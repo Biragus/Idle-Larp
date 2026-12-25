@@ -18,8 +18,15 @@ export type GameState = {
   clout: number;
   exposures: number;
   lastSeen: number;
+  /** Larp Power from watched offers; lost when exposed */
+  bonusLp: number;
   haptics: boolean;
+  sound: boolean;
+  music: boolean;
 };
+
+export type Prefs = Pick<GameState, 'haptics' | 'sound' | 'music'>;
+export const prefsOf = ({ haptics, sound, music }: GameState): Prefs => ({ haptics, sound, music });
 
 export type BuyAmount = 1 | 10 | 'max';
 
@@ -32,7 +39,7 @@ const CLOUT_UNIT = 1e12;
 export function newGame(now: number): GameState {
   return {
     version: 1, money: 0, runEarned: 0, taps: 0, levels: {}, tools: {}, items: [],
-    house: 0, clout: 0, exposures: 0, lastSeen: now, haptics: true,
+    house: 0, clout: 0, exposures: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
   };
 }
 
@@ -63,7 +70,7 @@ export function tapValue(s: GameState): number {
 }
 
 export function larpPower(s: GameState): number {
-  let lp = 0;
+  let lp = s.bonusLp;
   for (const h of HUSTLES) {
     lp += levelOf(s, h) * h.lp;
     for (let t = 0; t < toolsOf(s, h); t++) lp += TOOL_LP[t] * h.lp;
@@ -150,7 +157,7 @@ export function getExposed(s: GameState, now: number): GameState {
   if (!canExpose(s)) return s;
   return {
     ...newGame(now), clout: s.clout + cloutGain(s), exposures: s.exposures + 1,
-    taps: s.taps, haptics: s.haptics,
+    taps: s.taps, ...prefsOf(s),
   };
 }
 
@@ -183,7 +190,7 @@ export function parseSave(raw: string | null, now: number): GameState | null {
       items: ITEMS.filter((i) => Array.isArray(p.items) && p.items.includes(i.id)).map((i) => i.id),
       house: Math.min(HOUSES.length - 1, Math.floor(num(p.house))),
       clout: num(p.clout), exposures: num(p.exposures), lastSeen: num(p.lastSeen, now),
-      haptics: p.haptics !== false,
+      bonusLp: num(p.bonusLp), haptics: p.haptics !== false, sound: p.sound !== false, music: p.music !== false,
     };
   } catch {
     return null;

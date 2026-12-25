@@ -4,18 +4,32 @@ A pixel art idle clicker for iOS and Android. Start in grandma's basement, tap t
 
 ```bash
 npm install
-npm start          # scan the QR code with Expo Go, or press i / a / w
+npm start          # Expo Go: everything except real ads
+npm run dev        # development build: real AdMob test ads
 npm test           # game rules
 npm run typecheck
 npm run sim        # a bot plays three runs and prints the pacing
 npm run art        # redraw every sprite into assets/art
+npm run sound      # rebuild the music and effects in assets/sound
 npm run build:web  # dist/idle-larp.html, one playable file
 ```
 
 - `src/game/data.ts`: every hustle, tool, house and item, with prices. Edit this to add content or rebalance.
 - `src/game/logic.ts`: the rules, with no UI in them.
+- `src/game/offers.ts`: the random video offers: stories, rewards, timing.
+- `src/ads/`: AdMob rewarded videos. Web and Expo Go show a stand-in.
 - `src/store.ts`: clock, autosave, offline earnings.
 - `src/ui/`: screens. `Scene.tsx` stacks the sprites.
 - `scripts/art.mjs`: the art, drawn in code.
 
 Before a store release: pick your own `bundleIdentifier` and `package` in `app.json`, then build with `npx eas-cli@latest build`.
+
+## Turning on real ads
+
+The app ships with Google's test ads, which pay nothing.
+
+1. In AdMob, add an iOS app and an Android app, and one **Rewarded** ad unit in each.
+2. Put the two app IDs (`ca-app-pub-...~...`) in `app.json` under `react-native-google-mobile-ads`.
+3. Put the two ad unit IDs (`ca-app-pub-.../...`) in `src/ads/config.ts`.
+4. In AdMob under Privacy & messaging, publish a European consent message. The app shows it when needed.
+5. Make a new build. Development builds always use test ads, because tapping your own real ads can get the account banned.

@@ -6,7 +6,7 @@ import { cash, duration } from '../game/format.ts';
 import type { Away } from '../store';
 import { Box, Btn, C, T } from './kit';
 
-function Sheet({ children }: { children: ReactNode }) {
+export function Sheet({ children }: { children: ReactNode }) {
   return (
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10, backgroundColor: '#17121fdd', justifyContent: 'center', padding: 20 }}>
       <Box style={{ gap: 12, padding: 16 }}>{children}</Box>
