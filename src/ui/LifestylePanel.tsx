@@ -38,8 +38,17 @@ const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
 });
 
 const Expose = memo(function Expose({ onExpose }: { onExpose: () => void }) {
-  const gain = useGame((s) => (canExpose(s) ? Math.round(cloutGain(s) * CLOUT_BONUS * 100) : 0));
-  if (!gain) return null;
+  const { gain, last, owned } = useGame((s) => ({ gain: canExpose(s) ? Math.round(cloutGain(s) * CLOUT_BONUS * 100) : 0, last: !nextHouse(s), owned: s.items.length }));
+  if (!last) return null;
+  if (!gain) {
+    return (
+      <Box style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="lock" size={22} /><T size={18}>The final larp</T></View>
+        <T size={14} color={C.dim}>{`Own every single thing to finish the game: ${owned}/${ITEMS.length}`}</T>
+        <Bar value={owned / ITEMS.length} color={C.larp} />
+      </Box>
+    );
+  }
   return (
     <Box style={{ gap: 8, backgroundColor: '#4a1f33' }}>
       <T size={18} color="#ffb3c4">Get exposed</T>

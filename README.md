@@ -36,6 +36,6 @@ The app ships with Google's test ads, which pay nothing.
 
 ## Stages
 
-The game is a line of places in `src/game/data.ts`, grouped into stages. Home and City exist; Country, World, Galaxy and Universe come next. Each stage has its own screen, businesses and things to buy, and takes a regular player about two days (`npm run sim` prints the pacing). Getting exposed is only possible once you own the finale (`FINALE` in `data.ts`), which is the golden statue for now. City art is in `scripts/city.mjs`.
+The game is a line of places in `src/game/data.ts`, grouped into stages. Home and City exist; Country, World, Galaxy and Universe come next. Each stage has its own screen, businesses and things to buy, and takes a regular player about two days (`npm run sim` prints the pacing). Getting exposed is only possible once the player owns every place and every thing. City art is in `scripts/city.mjs`.
 
 `npm run build:web` makes a test page with a "+$10Dc" button in Settings. Store builds do not have it.

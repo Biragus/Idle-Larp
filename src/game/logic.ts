@@ -1,5 +1,5 @@
 import {
-  COST_GROWTH, FINALE, HOUSES, HUSTLES, ITEMS, TOOL_COSTS, TOOL_LEVELS, TOOL_LP,
+  COST_GROWTH, HOUSES, HUSTLES, ITEMS, TOOL_COSTS, TOOL_LEVELS, TOOL_LP,
   stageOf, type House, type Hustle, type Item, type Stage,
 } from './data.ts';
 
@@ -156,8 +156,8 @@ export function buyHouse(s: GameState): GameState {
   return { ...s, money: s.money - h.cost, house: s.house + 1 };
 }
 
-/** You can only be exposed at the very end. */
-export const canExpose = (s: GameState) => s.items.includes(FINALE);
+/** You can only be exposed once there is nothing left to larp: every place and every thing is yours. */
+export const canExpose = (s: GameState) => s.house === HOUSES.length - 1 && s.items.length === ITEMS.length;
 
 /** Grows gently: earnings span dozens of zeros, and a restart should be faster, not instant. */
 export const cloutGain = (s: GameState) => Math.max(5, Math.floor(5 * (s.runEarned / (20 * CLOUT_UNIT)) ** 0.07));

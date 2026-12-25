@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { FINALE, HOUSES, HUSTLES, ITEMS, STAGES } from '../src/game/data.ts';
+import { HOUSES, HUSTLES, ITEMS, STAGES } from '../src/game/data.ts';
 import { cash, duration, short } from '../src/game/format.ts';
 import * as L from '../src/game/logic.ts';
 import * as O from '../src/game/offers.ts';
 
 const fresh = (over: Partial<L.GameState> = {}) => ({ ...L.newGame(0), ...over });
 const gym = HUSTLES[0];
+const everything = { house: HOUSES.length - 1, items: ITEMS.map((i) => i.id) };
 
 test('a tap pays exactly $1 in a new game', () => {
   const s = L.tap(fresh());
@@ -48,7 +49,7 @@ test('a tool doubles its own hustle only', () => {
 });
 
 test('getting exposed resets the run and keeps clout', () => {
-  const s = fresh({ money: 5, runEarned: 3e13, house: HOUSES.length - 1, items: ['suit', FINALE], levels: { gym: 40 }, haptics: false });
+  const s = fresh({ money: 5, runEarned: 3e13, ...everything, levels: { gym: 40 }, haptics: false });
   const n = L.getExposed(s, 9);
   assert.deepEqual([n.money, n.house, n.items.length, L.income(n), n.exposures], [0, 0, 0, 0, 1]);
   assert.ok(n.clout > 0 && L.tapValue(n) > 1);
@@ -97,7 +98,7 @@ test('offers pay $ worth minutes of income, or +5/+10 Larp Power early on', () =
 });
 
 test('claimed Larp Power counts, saves, and is lost when exposed', () => {
-  const s = O.claim(fresh({ house: HOUSES.length - 1, items: [FINALE] }), { kind: 'lp', amount: 10 });
+  const s = O.claim(fresh(everything), { kind: 'lp', amount: 10 });
   assert.equal(s.bonusLp, 10);
   assert.equal(L.parseSave(JSON.stringify(s), 0)!.bonusLp, 10);
   assert.equal(L.larpPower(L.getExposed(s, 0)), 0);
@@ -126,7 +127,7 @@ test('names are cleaned, shown, saved and survive being exposed', () => {
   assert.equal(L.cleanName('  Big   Dave the Third '), 'Big Dave the');
   const city = HOUSES.find((h) => h.id === 'city')!;
   assert.deepEqual([L.placeName(city, ''), L.placeName(city, 'Dave')], ['Your City', 'Dave City']);
-  const s = fresh({ name: 'Dave', items: [FINALE] });
+  const s = fresh({ name: 'Dave', ...everything });
   assert.equal(L.parseSave(JSON.stringify(s), 0)!.name, 'Dave');
   assert.equal(L.getExposed(s, 0).name, 'Dave');
   assert.equal(L.parseSave('{"version":1,"name":5}', 0)!.name, '');
@@ -142,7 +143,7 @@ test('old saves past Downtown keep their stadium, airport and statue', () => {
   const old = (house: number) => L.parseSave(JSON.stringify({ ...fresh({ house, items: ['suit'], money: 5 }), version: 1 }), 0)!;
   assert.deepEqual([old(9).house, old(9).items], [9, ['suit']]);
   assert.deepEqual([old(11).house, old(11).items], [9, ['suit', 'stadium', 'airport']]);
-  assert.ok(L.canExpose(old(12)));
+  assert.ok(old(12).items.includes('statue'));
   const again = L.parseSave(JSON.stringify(old(12)), 0)!;
   assert.deepEqual(again, old(12), 'converted once');
 });
@@ -153,4 +154,14 @@ test('laser eyes wait for the statue', () => {
   assert.equal(L.buyItem(s, lasers), s);
   assert.ok(L.buyItem({ ...s, items: ['statue'] }, lasers).items.includes('lasers'));
   for (const i of ITEMS) if (i.needs) assert.ok(ITEMS.some((x) => x.id === i.needs));
+});
+
+test('getting exposed needs every place and every thing', () => {
+  assert.ok(L.canExpose(fresh(everything)));
+  assert.equal(L.canExpose(fresh({ ...everything, house: HOUSES.length - 2 })), false);
+  for (const i of ITEMS) {
+    const s = fresh({ ...everything, items: everything.items.filter((x) => x !== i.id) });
+    assert.equal(L.canExpose(s), false, i.id);
+    assert.equal(L.getExposed(s, 0), s);
+  }
 });

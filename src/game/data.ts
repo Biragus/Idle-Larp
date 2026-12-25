@@ -265,9 +265,6 @@ export const HOUSES: House[] = [
   { id: 'downtown', stage: 1, name: 'Downtown', blurb: 'Forty towers. One name on all of them.', cost: 4e18, lp: 130e3, mult: 30, accent: '#b98bff' },
 ];
 
-/** Owning this ends the game for now: it unlocks getting exposed. Move it when a stage is added. */
-export const FINALE = 'statue';
-
 export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky';
 export type Item = {
   id: string; name: string; blurb: string; kind: ItemKind;
@@ -331,6 +328,6 @@ export const ITEMS: Item[] = [
   { id: 'bigjet', name: 'Jet That Actually Flies', blurb: 'You checked twice.', kind: 'sky', cost: 3e24, lp: 75e3, house: 9, income: 0.4 },
   { id: 'fireworks', name: 'Daily Fireworks', blurb: 'Every day is launch day.', kind: 'sky', cost: 1.5e25, lp: 90e3, house: 9, income: 0.4 },
   { id: 'statue', name: 'Golden Statue of You', blurb: 'Ninety metres tall, still taking a selfie.', kind: 'landmark', cost: 1.2e26, lp: 400e3, house: 9, income: 8 },
-  { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 6e26, lp: 150e3, house: 9, income: 0.5 },
-  { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e27, lp: 250e3, house: 9, income: 0.5, needs: 'statue' },
+  { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 1.8e26, lp: 150e3, house: 9, income: 0.5 },
+  { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e26, lp: 250e3, house: 9, income: 0.5, needs: 'statue' },
 ];

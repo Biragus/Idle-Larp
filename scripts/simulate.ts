@@ -50,7 +50,7 @@ for (let run = 1; run <= 2; run++) {
       const pick = best as { cost: number; next: L.GameState } | null;
       if (!pick || pick.cost > s.money) break;
       s = { ...pick.next, money: s.money - pick.cost };
-      if (L.canExpose(s) && !finale) { finale = true; console.log(`${clock(t)}  played ${(played / 3600).toFixed(1)}h  golden statue, the end for now`); }
+      if (s.items.includes('statue') && !finale) { finale = true; console.log(`${clock(t)}  played ${(played / 3600).toFixed(1)}h  golden statue`); }
       buys++; longest = Math.max(longest, played - lastBuy); lastBuy = played;
     }
     if (!nonstop && played % SESSION < STEP) {
