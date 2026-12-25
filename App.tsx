@@ -1,0 +1,82 @@
+import { Jersey15_400Regular } from '@expo-google-fonts/jersey-15/400Regular';
+import { useFonts } from 'expo-font';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HUSTLES, ITEMS } from './src/game/data.ts';
+import { buyHouse, buyItem, buyTool, cloutGain, CLOUT_BONUS, getExposed, type GameState } from './src/game/logic.ts';
+import { act, buzz, clearAway, run, save, start, useGame } from './src/store';
+import { HustlesPanel } from './src/ui/HustlesPanel';
+import { C, Icon, T } from './src/ui/kit';
+import { LifestylePanel } from './src/ui/LifestylePanel';
+import { AwaySheet, ExposeSheet, MoveSheet } from './src/ui/Overlay';
+import { Scene } from './src/ui/Scene';
+import { SettingsPanel } from './src/ui/SettingsPanel';
+import { TopBar } from './src/ui/TopBar';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+type Tab = 'settings' | 'lifestyle' | 'hustles';
+const TABS: [Tab, string][] = [['settings', 'Settings'], ['lifestyle', 'Lifestyle'], ['hustles', 'Hustles']];
+
+/** A dot shows on a tab when it holds something new you can buy. */
+const alerts = (s: GameState): Record<Tab, boolean> => ({
+  settings: false,
+  lifestyle: buyHouse(s) !== s || ITEMS.some((i) => buyItem(s, i) !== s),
+  hustles: HUSTLES.some((h) => buyTool(s, h) !== s || (!s.levels[h.id] && s.money >= h.cost)),
+});
+
+function Game() {
+  const { state: s, away } = useGame();
+  const insets = useSafeAreaInsets();
+  const [tab, setTab] = useState<Tab | null>(null);
+  const [sheet, setSheet] = useState<'move' | 'expose' | null>(null);
+  const dot = alerts(s);
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
+      <TopBar s={s} />
+      <View style={{ flex: tab ? 5 : 1, minHeight: 0 }}><Scene s={s} /></View>
+      {tab && (
+        <View style={{ flex: 8, minHeight: 0, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
+          {tab === 'hustles' && <HustlesPanel s={s} />}
+          {tab === 'lifestyle' && <LifestylePanel s={s} onMove={() => setSheet('move')} onExpose={() => setSheet('expose')} />}
+          {tab === 'settings' && <SettingsPanel s={s} />}
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', gap: 6, padding: 8, paddingBottom: 8 + insets.bottom, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
+        {TABS.map(([id, label]) => (
+          <Pressable key={id} testID={`tab-${id}`} onPress={() => setTab(tab === id ? null : id)}
+            accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ expanded: tab === id }}
+            style={{ flex: id === 'settings' ? 0.8 : 1, alignItems: 'center', paddingVertical: 6, backgroundColor: tab === id ? C.raised : C.panel, borderWidth: 3, borderBottomWidth: tab === id ? 3 : 5, borderColor: C.ink }}>
+            <Icon name={id} size={34} />
+            <T size={14}>{label}</T>
+            {dot[id] && tab !== id && <View style={{ position: 'absolute', top: 5, right: 5, width: 12, height: 12, backgroundColor: C.money, borderWidth: 2, borderColor: C.ink }} />}
+          </Pressable>
+        ))}
+      </View>
+      {sheet === 'move' && <MoveSheet house={s.house} onClose={() => { setSheet(null); setTab(null); }} />}
+      {sheet === 'expose' && (
+        <ExposeSheet gain={Math.round(cloutGain(s) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
+          onConfirm={() => { act((g) => getExposed(g, Date.now())); save(); buzz('big'); setSheet(null); setTab(null); }} />
+      )}
+      {away && <AwaySheet away={away} onClose={clearAway} />}
+    </View>
+  );
+}
+
+export default function App() {
+  const [fonts, fontError] = useFonts({ Jersey15_400Regular });
+  const { ready } = useGame();
+  useEffect(() => { start(); return run(); }, []);
+  const show = ready && (fonts || !!fontError);
+  useEffect(() => { if (show) SplashScreen.hideAsync().catch(() => {}); }, [show]);
+  return (
+    <SafeAreaProvider style={{ backgroundColor: C.ink }}>
+      <StatusBar style="light" />
+      {/* Phone-shaped even in a wide browser window */}
+      <View style={{ flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' }}>{show && <Game />}</View>
+    </SafeAreaProvider>
+  );
+}

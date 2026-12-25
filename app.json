@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Idle Larp",
+    "slug": "idle-larp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.idlelarp.game"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ff6fae",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.idlelarp.game"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "backgroundColor": "#17121f"
+    },
+    "backgroundColor": "#17121f",
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#17121f"
+        }
+      ]
+    ]
+  }
+}
