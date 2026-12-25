@@ -357,7 +357,7 @@ const items = {
   },
   lambo: () => photo(76, 48, '#8fd3e6', lambo),
   jet: () => photo(109, 48, '#f5b36b', plane),
-  plaque() { const p = scene(); p.rect(121, 73, 17, 20, '#3a2f38').rect(123, 75, 13, 11, '#f2b632').rect(123, 75, 13, 2, '#ffe08a').poly([[127, 77], [127, 84], [132, 80]], '#fff8e0').rect(125, 88, 9, 2, '#c9973f'); return p.outline(OUT); },
+  plaque() { const p = scene(); p.rect(121, 73, 17, 20, '#3a2f38').rect(123, 75, 13, 11, '#f2b632').rect(123, 75, 13, 2, '#ffe08a').text('$', 128, 78, '#8a5a14').rect(125, 88, 9, 2, '#c9973f'); return p.outline(OUT); },
   plant() {
     const p = scene();
     for (const [dx, dy, c] of [[-10, -26, '#2f8f5a'], [-4, -40, '#3aa86a'], [5, -36, '#2f8f5a'], [9, -22, '#3aa86a'], [-9, -12, '#3aa86a'], [2, -24, '#55c484']])
@@ -412,7 +412,7 @@ const ic = (draw) => { const p = new Px(18, 18); draw(p); return p.outline(OUT);
 const icons = {
   gym: (p) => p.rect(5, 8, 8, 2, '#c9cfdb').rect(3, 4, 3, 10, '#e8384f').rect(12, 4, 3, 10, '#e8384f').rect(1, 6, 2, 6, '#a8283a').rect(15, 6, 2, 6, '#a8283a').rect(3, 4, 1, 10, '#ff7a88').rect(12, 4, 1, 10, '#ff7a88'),
   drop: (p) => p.rect(2, 6, 14, 10, '#c9924f').rect(2, 6, 14, 2, '#e4b67a').rect(12, 8, 4, 8, '#a87038').rect(8, 6, 2, 5, '#fff3c4').poly([[2, 5], [5, 2], [13, 2], [16, 5]], '#e4b67a').rect(4, 12, 4, 2, '#7a4a2a'),
-  youtube: (p) => p.rect(1, 4, 16, 11, '#e8384f').rect(1, 4, 16, 2, '#ff6b78').poly([[7, 6], [7, 13], [12, 9]], '#ffffff'),
+  youtube: (p) => p.line(5, 1, 8, 4, '#c9cfdb').line(13, 1, 10, 4, '#c9cfdb').rect(1, 4, 16, 12, '#7a5fd0').rect(1, 4, 16, 1, '#aaa2ff').rect(3, 6, 12, 8, '#a6e27a').rect(5, 8, 2, 2, OUT).rect(11, 8, 2, 2, OUT).rect(6, 11, 6, 1, OUT).rect(9, 12, 2, 3, '#ff6fae'),
   pod: (p) => p.rect(5, 3, 8, 13, '#f4efe4').rect(1, 3, 16, 5, '#f4efe4').rect(7, 3, 4, 1, OUT).rect(12, 8, 1, 8, '#c4bccb').rect(7, 8, 4, 1, '#e8384f').rect(6, 9, 6, 2, '#e8384f').rect(7, 11, 4, 1, '#e8384f').rect(8, 12, 2, 1, '#e8384f'),
   smma: (p) => p.poly([[3, 7], [13, 2], [13, 14], [3, 10]], '#ffb03a').rect(13, 2, 2, 13, '#e07a1e').rect(5, 11, 3, 5, '#a8528f').rect(1, 7, 3, 4, '#a8528f').rect(16, 7, 1, 3, '#fff3c4'),
   trading: (p) => p.rect(1, 1, 16, 15, '#1f2f44').rect(3, 9, 2, 5, '#e8384f').rect(6, 6, 2, 6, '#5fe08a').rect(9, 7, 2, 5, '#e8384f').rect(12, 3, 2, 7, '#5fe08a').rect(12, 2, 1, 10, '#5fe08a').rect(6, 5, 1, 9, '#5fe08a'),
@@ -433,10 +433,10 @@ const icons = {
   ringlight: (p) => p.ring(9, 7, 6, 2, '#fff8e0').rect(8, 13, 2, 3, '#6d6880').rect(5, 16, 8, 1, '#6d6880').rect(8, 5, 3, 5, '#5fd0ff'),
   leds: (p) => { p.ring(9, 9, 7, 3, '#f4efe4'); p.ring(9, 9, 6, 1, '#b98bff'); p.rect(14, 12, 3, 4, '#d08bff'); },
   plant: (p) => p.poly([[5, 11], [13, 11], [12, 16], [6, 16]], '#e9e2d6').oval(5, 6, 2, 3, '#3aa86a').oval(12, 6, 2, 3, '#2f8f5a').oval(9, 4, 2, 3, '#55c484').rect(8, 7, 2, 4, '#1f6a42'),
-  watch: (p) => p.rect(6, 1, 6, 16, '#d9ac55').oval(9, 9, 5, 5, '#ffd84a').oval(9, 9, 3, 3, '#1f4a3a').rect(9, 6, 1, 4, '#ffffff').rect(9, 9, 3, 1, '#ffffff').rect(15, 8, 1, 2, '#d9ac55'),
+  watch: (p) => p.rect(6, 1, 6, 16, '#d9ac55').oval(9, 9, 5, 5, '#ffd84a').oval(9, 9, 3, 3, '#3a2f6a').rect(9, 6, 1, 4, '#ffffff').rect(9, 9, 3, 1, '#ffffff').rect(15, 8, 1, 2, '#d9ac55'),
   neon: (p) => p.rect(1, 3, 16, 12, '#2a1f38').rect(4, 5, 2, 8, '#ff8ac6').rect(12, 5, 2, 8, '#ff8ac6').rect(6, 8, 6, 2, '#ff8ac6'),
   lambo: (p) => p.poly([[1, 11], [6, 6], [11, 6], [17, 9], [17, 13], [1, 13]], '#a6e22e').rect(7, 7, 4, 2, '#22303a').oval(4, 13, 2, 2, '#26222f').oval(14, 13, 2, 2, '#26222f').rect(1, 11, 2, 1, '#fff8e0'),
-  plaque: (p) => p.rect(2, 1, 14, 15, '#3a2f38').rect(4, 3, 10, 8, '#f2b632').rect(4, 3, 10, 1, '#ffe08a').poly([[8, 5], [8, 10], [11, 7]], '#fff8e0').rect(5, 13, 8, 1, '#c9973f'),
+  plaque: (p) => p.rect(2, 1, 14, 15, '#3a2f38').rect(4, 3, 10, 8, '#f2b632').rect(4, 3, 10, 1, '#ffe08a').text('$', 8, 5, '#8a5a14').rect(5, 13, 8, 1, '#c9973f'),
   plunge: (p) => p.rect(2, 7, 14, 9, '#a8693f').rect(5, 7, 1, 9, '#6d3f28').rect(9, 7, 1, 9, '#6d3f28').rect(13, 7, 1, 9, '#6d3f28').rect(1, 5, 16, 3, '#7fe0f0').rect(4, 3, 4, 4, '#ffffff').rect(10, 4, 3, 3, '#e6fbff').rect(2, 12, 14, 1, '#6d6880'),
   cash: (p) => { for (const y of [11, 7, 3]) p.rect(2, y, 14, 4, '#6fbf6a').rect(2, y, 14, 1, '#b9f0a8').rect(2, y + 3, 14, 1, '#3f7f48').rect(7, y, 4, 4, '#fff3c4'); },
   jet: (p) => p.rect(3, 8, 12, 3, '#ffffff').rect(1, 9, 2, 2, '#ffffff').poly([[12, 8], [16, 2], [16, 8]], '#e8384f').poly([[6, 10], [10, 10], [14, 15], [11, 15]], '#c9d4d9').rect(4, 9, 1, 1, '#22405a').rect(7, 9, 1, 1, '#22405a').rect(10, 9, 1, 1, '#22405a'),
@@ -445,7 +445,7 @@ const icons = {
   ev_mail: (p) => p.rect(1, 4, 16, 11, '#fff3e0').line(1, 4, 9, 10, '#c4a884').line(17, 4, 9, 10, '#c4a884').rect(7, 8, 5, 4, '#e8384f').rect(8, 12, 3, 1, '#e8384f'),
   ev_deal: (p) => p.rect(1, 2, 16, 11, '#5fd0ff').rect(1, 2, 16, 2, '#b5ecff').poly([[4, 12], [9, 12], [4, 16]], '#5fd0ff').text('$', 7, 5, '#17405a').rect(9, 4, 1, 7, '#17405a'),
   ev_mic: (p) => p.rect(6, 1, 6, 9, '#c9cfdb').rect(6, 1, 2, 9, '#ffffff').rect(6, 4, 6, 1, '#7f8aa0').rect(6, 7, 6, 1, '#7f8aa0').rect(4, 7, 1, 5, '#ff8ac6').rect(13, 7, 1, 5, '#ff8ac6').rect(4, 12, 10, 1, '#ff8ac6').rect(8, 13, 2, 2, '#ff8ac6').rect(5, 15, 8, 1, '#ff8ac6'),
-  ev_tick: (p) => p.oval(9, 9, 7, 7, '#3d8fd6').rect(1, 7, 16, 4, '#3d8fd6').rect(7, 1, 4, 16, '#3d8fd6').line(5, 9, 8, 12, '#ffffff', 2).line(8, 12, 12, 6, '#ffffff', 2),
+  ev_tick: (p) => p.oval(9, 9, 7, 7, '#3f9f58').rect(1, 7, 16, 4, '#3f9f58').rect(7, 1, 4, 16, '#3f9f58').line(5, 9, 8, 12, '#ffffff', 2).line(8, 12, 12, 6, '#ffffff', 2),
   ev_fan: (p) => p.poly([[9, 1], [11, 6], [17, 7], [12, 11], [14, 17], [9, 13], [4, 17], [6, 11], [1, 7], [7, 6]], '#ffd84a').rect(8, 4, 2, 4, '#fff3c4'),
   settings: (p) => { for (const [x, y] of [[8, 1], [8, 14], [1, 8], [14, 8]]) p.rect(x - 0, y, 3, 3, '#c9cfdb'); for (const [x, y] of [[3, 3], [12, 3], [3, 12], [12, 12]]) p.rect(x, y, 3, 3, '#c9cfdb'); p.oval(9, 9, 5, 5, '#c9cfdb').oval(9, 9, 2, 2, OUT); },
   lifestyle: (p) => p.poly([[1, 8], [9, 1], [17, 8]], '#ff6b5e').rect(3, 8, 12, 8, '#f4efe4').rect(7, 10, 4, 6, '#8a5434').rect(12, 10, 2, 3, '#5fd0ff').rect(4, 10, 2, 3, '#5fd0ff').rect(13, 1, 2, 4, '#c4bccb'),

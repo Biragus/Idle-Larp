@@ -233,3 +233,15 @@ test('every price in the game has a short name, not an exponent', () => {
   for (const x of [...HOUSES, ...HUSTLES, ...ITEMS]) assert.match(short(x.cost), /^[\d.]+[A-Za-z]*$/, x.id);
   assert.match(short(1e80), /^100Qt$/);
 });
+
+test('no real brand is named in anything the player reads', () => {
+  const real = /youtube|myfitnesspal|whoop|shopify|\bmeta\b|claude|anthropic|capcut|elevenlabs|vidiq|canva\b|\bprintify|\betsy|midjourney|instagram|calendly|gohighlevel|tradingview|telegram|zapier|n8n|linkedin|kajabi|klarna\b|vercel|supabase|\bstripe|skool|\btweet|twitter|tiktok|pinterest|fast pass|bluetooth|android|masterclass|rolex|rolax|\blambo\b|lamborghini|google|\bapple\b|facebook|amazon|netflix|tesla|disney|openai|chatgpt/i;
+  const words: string[] = [...HOUSES, ...ITEMS, ...HUSTLES, ...HUSTLES.flatMap((h) => h.tools)].flatMap((x) => [x.name, x.blurb]);
+  words.push(...Object.values(LOOKS).flatMap((x) => [x.title, x.line]));
+  assert.deepEqual(words.filter((w) => real.test(w)), []);
+  // Spoken text in these files, without the imports and code around it.
+  for (const f of ['game/offers', 'ui/Overlay.tsx', 'ui/LifestylePanel.tsx', 'ui/HustlesPanel.tsx', 'ui/SettingsPanel.tsx']) {
+    const src = readFileSync(new URL(`../src/${f}${f.includes('.') ? '' : '.ts'}`, import.meta.url), 'utf8');
+    assert.deepEqual((src.match(/'[^'\n]* [^'\n]*'/g) ?? []).filter((w) => real.test(w)), [], f);
+  }
+});
