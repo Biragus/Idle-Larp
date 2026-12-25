@@ -74,7 +74,7 @@ export const HUSTLES: Hustle[] = [
     id: 'pod', name: 'Print on Demand', blurb: 'Hustle quotes on mugs.',
     cost: 16e3, rate: 80, lp: 7,
     tools: [
-      { name: 'Cantva Pro', blurb: 'Same template, new font.' },
+      { name: 'Canvanilla Pro', blurb: 'Same template, new font.' },
       { name: 'Misprintify', blurb: 'Somebody else does the printing.' },
       { name: 'Mehtsy Ads', blurb: '"Handmade."' },
       { name: 'Midjourknee', blurb: 'The wolf has six legs. It sells.' },
