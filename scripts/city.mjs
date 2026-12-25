@@ -2,9 +2,10 @@
 // Scene is 144x208. Back row runs down behind the companies, companies on y 150, road 152-162, water from 184.
 import { Px } from './px.mjs';
 
-const W = 144, H = 208, OUT = '#17121f';
+const W = 144, H = 208;
+export const OUT = '#17121f';
 const scene = () => new Px(W, H);
-const GOLD = { a: '#f2b632', d: '#b87a1e', h: '#ffe08a' };
+export const GOLD = { a: '#f2b632', d: '#b87a1e', h: '#ffe08a' };
 
 /** Windows that look lived in: some lit, some not. */
 const windows = (p, x, y, w, h, dark, lit, seed = 0) => {
@@ -95,7 +96,7 @@ const looks = [
   ['#3a3350', '#5a5078', '#241f36', (p, x, y) => p.poly([[x, y], [x + 5, y - 9], [x + 11, y]], '#d9ac55').rect(x + 4, y - 4, 4, 2, '#ffffff').rect(x + 5, y - 4, 2, 2, OUT)],
 ];
 export const COMPANIES = looks.length;
-function building(p, i, x, base, h, tall) {
+export function building(p, i, x, base, h, tall) {
   const [c, hi, lo, roof] = looks[i], y = base - h;
   p.rect(x, y, 11, h, c).rect(x, y, 1, h, hi).rect(x + 9, y, 2, h, lo).rect(x, y, 11, 1, hi);
   windows(p, x + 2, y + 3, 7, h - 7, '#2f3a5a', '#fff0b0', i);
@@ -113,7 +114,7 @@ export const companyIcon = (i) => { const p = new Px(18, 18); building(p, i, 3, 
 // ---------------------------------------------------------------- things to buy
 
 /** Half-size portrait, for blimps and other places your face does not belong. */
-const small = (face) => { const o = new Px(face.w >> 1, face.h >> 1); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.set(x, y, face.get(x * 2 + 1, y * 2) ?? face.get(x * 2, y * 2 + 1)); return o; };
+export const small = (face) => { const o = new Px(face.w >> 1, face.h >> 1); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.set(x, y, face.get(x * 2 + 1, y * 2) ?? face.get(x * 2, y * 2 + 1)); return o; };
 
 export const things = (face) => ({
   stadium() {

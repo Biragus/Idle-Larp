@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { HUSTLES, STAGES, stageOf, type Hustle, type Stage } from '../game/data.ts';
-import { cash } from '../game/format.ts';
+import { cash, short } from '../game/format.ts';
 import { buyLevels, buyTool, levelOf, nextTool, perLevel, quote, stageNow, toolsOf, visibleHustles, type BuyAmount } from '../game/logic.ts';
 import { act, feedback, useGame } from '../store';
 import { Box, Btn, C, Choice, Icon, T } from './kit';
@@ -20,7 +20,7 @@ const Row = memo(function Row({ h, amount }: { h: Hustle; amount: BuyAmount }) {
         <View style={{ flex: 1 }}>
           <T size={17}>{h.name}</T>
           <T size={14} color={C.dim}>{v.level ? `Lv ${v.level}  ${v.now}/s` : h.blurb}</T>
-          <T size={13} color={C.larp}>{`+${v.gain}/s  +${h.lp * v.count} LP`}</T>
+          <T size={13} color={C.larp}>{`+${v.gain}/s  +${short(h.lp * v.count)} LP`}</T>
         </View>
         <Btn label={v.price} sub={v.level ? `Level +${v.count}` : 'Start'} disabled={!v.can}
           onPress={() => { if (act((g) => buyLevels(g, h, amount))) feedback('buy'); }} />

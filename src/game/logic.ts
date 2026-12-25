@@ -113,7 +113,8 @@ export const stageNow = (s: Pick<GameState, 'house'>): Stage => stageOf(HOUSES[s
 
 export const NAME_MAX = 12;
 export const cleanName = (raw: unknown) => (typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX).trim() : '');
-export const placeName = (h: House, name: string) => h.name.replace('{name}', name || 'Your');
+/** Puts the player's name into a place or thing: "Your City", "Planet You" until they pick one. */
+export const placeName = (x: Pick<House, 'name'>, name: string) => x.name.replace('{name}', name || (x.name.startsWith('{') ? 'Your' : 'You'));
 
 export const nextHouse = (s: Pick<GameState, 'house'>): House | null => HOUSES[s.house + 1] ?? null;
 
@@ -159,8 +160,8 @@ export function buyHouse(s: GameState): GameState {
 /** You can only be exposed once there is nothing left to larp: every place and every thing is yours. */
 export const canExpose = (s: GameState) => s.house === HOUSES.length - 1 && s.items.length === ITEMS.length;
 
-/** Grows gently: earnings span dozens of zeros, and a restart should be faster, not instant. */
-export const cloutGain = (s: GameState) => Math.max(5, Math.floor(5 * (s.runEarned / (20 * CLOUT_UNIT)) ** 0.07));
+/** 3.5 for every zero earned: a restart should be faster, not instant. */
+export const cloutGain = (s: GameState) => Math.max(5, Math.floor(3.5 * Math.log10(Math.max(1, s.runEarned / CLOUT_UNIT))));
 
 export function getExposed(s: GameState, now: number): GameState {
   if (!canExpose(s)) return s;

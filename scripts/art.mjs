@@ -1,6 +1,7 @@
 // Draws every sprite in the game. `npm run art` rewrites assets/art and src/art.ts.
 import fs from 'node:fs';
 import * as city from './city.mjs';
+import * as planet from './planet.mjs';
 import { Px } from './px.mjs';
 
 const W = 144, H = 208, S = 5;      // scene size, export scale
@@ -482,6 +483,20 @@ for (const [k, d] of Object.entries(stuff)) save(`item_${k}`, d());
 for (const fr of [0, 1]) { save(`fireworks_${fr}`, city.fireworks(fr)); save(`cars_${fr}`, city.cars(fr)); }
 ['gym', 'drop', 'youtube', 'pod', 'smma', 'trading', 'aiaa', 'course', 'saas', 'circle'].forEach((k, i) => save(`icon_c_${k}`, city.companyIcon(i), 8));
 for (const [k, d] of Object.entries(city.icons(face))) save(`icon_${k}`, ic(d), 8);
+
+// country and world
+const twoFrames = (name, draw) => { for (const f of [0, 1]) save(`${name}_${f}`, draw(f)); };
+const group = (prefix, draws) => { for (const [k, d] of Object.entries(draws)) save(`${prefix}_${k}`, d()); };
+save('land', planet.land(), S, true); save('space', planet.space(), S, true); save('planet', planet.planet());
+group('place', planet.countryPlaces); group('place', planet.worldPlaces); group('item', planet.countryThings(face)); group('item', planet.worldThings(face));
+twoFrames('boats', planet.boats); twoFrames('lights', planet.cityLights);
+for (const id of ['country', 'farmbelt', 'capital']) save(`thumb_${id}`, planet.countryThumb(id).crop(0, 78, W, 100), 2, true);
+for (const id of ['world', 'seas', 'orbit']) save(`thumb_${id}`, planet.worldThumb(id).crop(0, 72, W, 100), 2, true);
+['gym', 'drop', 'youtube', 'pod', 'smma', 'trading', 'aiaa', 'course', 'saas', 'circle'].forEach((k, i) => {
+  for (const t of [0, 1]) { save(`industry_${i}_${t}`, planet.industry(i, t)); save(`empire_${i}_${t}`, planet.empire(i, t)); }
+  save(`icon_n_${k}`, planet.industryIcon(i), 8); save(`icon_w_${k}`, planet.empireIcon(i), 8);
+});
+for (const [k, p] of Object.entries(planet.icons(face))) save(`icon_${k}`, p, 8);
 
 // app icon, adaptive icon, splash, favicon
 const hero = () => scene().stamp(person(0, 1, 0), 0, 0).stamp(head(false, 1, 1, 1), 0, 0).crop(74, 70, 40, 40);

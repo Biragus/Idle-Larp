@@ -1,12 +1,13 @@
 // Plays the game with a sensible greedy bot and prints the pacing.
 //   npm run sim            someone who plays ten minutes, eight times a day
+//   npm run sim -- once    the first run only
 //   npm run sim -- nonstop someone who never puts the phone down
-import { HOUSES, HUSTLES, ITEMS } from '../src/game/data.ts';
+import { HOUSES, HUSTLES, ITEMS, STAGES, type Stage } from '../src/game/data.ts';
 import * as L from '../src/game/logic.ts';
 import { cash, short } from '../src/game/format.ts';
 
 const nonstop = process.argv.includes('nonstop');
-const TAPS_PER_S = 3, STEP = 2, DAY = 86400;
+const TAPS_PER_S = 3, STEP = 4, DAY = 86400;
 const SESSION = 600, AWAKE = 16 * 3600, SESSIONS = 8;
 
 /** Seconds until the next session, given the time of day. */
@@ -17,10 +18,10 @@ const pause = (t: number) => {
 const clock = (t: number) => `day ${1 + Math.floor(t / DAY)} ${String(Math.floor((t % DAY) / 3600)).padStart(2, '0')}h`;
 
 let s = L.newGame(0);
-for (let run = 1; run <= 2; run++) {
+for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
   console.log(`\nRun ${run}, clout ${s.clout}`);
   let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0, finale = false;
-  while (!(L.canExpose(s) && s.items.length === ITEMS.length) && t < 90 * DAY) {
+  while (!(L.canExpose(s) && s.items.length === ITEMS.length) && t < 40 * DAY) {
     const now = L.income(s) + L.tapValue(s) * TAPS_PER_S;
     s = L.earn(s, now * STEP); t += STEP; played += STEP;
     const h = L.nextHouse(s);
@@ -41,7 +42,7 @@ for (let run = 1; run <= 2; run++) {
         if (lpOk && h && score > (h.cost - s.money) / rate) return;
         if (!best || score < best.score) best = { cost, next, score };
       };
-      for (const x of [...L.visibleHustles(s, 0), ...(L.stageNow(s) ? L.visibleHustles(s, 1) : [])]) {
+      for (const x of STAGES.slice(0, L.stageNow(s) + 1).flatMap((_, i) => L.visibleHustles(s, i as Stage))) {
         consider(L.quote(s, x, 1).cost, L.buyLevels(rich, x, 1));
         const tool = L.nextTool(s, x);
         if (tool?.unlocked) consider(tool.cost, L.buyTool(rich, x));

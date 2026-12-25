@@ -6,10 +6,12 @@
  * screen, its own businesses and its own things to buy. To add the next stage, append
  * places, hustles and items with the next stage number, then draw it in scripts/art.mjs.
  */
-export type Stage = 0 | 1;
+export type Stage = 0 | 1 | 2 | 3;
 export const STAGES: { name: string; hustles: string; things: string; thingsIcon: string; hustlesIcon: string }[] = [
   { name: 'Home', hustles: 'Hustles', things: 'Lifestyle', thingsIcon: 'lifestyle', hustlesIcon: 'hustles' },
   { name: 'City', hustles: 'Companies', things: 'City', thingsIcon: 'city', hustlesIcon: 'companies' },
+  { name: 'Country', hustles: 'Industries', things: 'Country', thingsIcon: 'country', hustlesIcon: 'industries' },
+  { name: 'World', hustles: 'Empires', things: 'World', thingsIcon: 'world', hustlesIcon: 'empires' },
 ];
 
 export type Tool = { name: string; blurb: string };
@@ -238,6 +240,210 @@ export const HUSTLES: Hustle[] = [
       { name: 'The Mayor', blurb: 'He asked to join.' },
     ],
   },
+  // >>> country_businesses
+  {
+    id: 'n_gym', stage: 2, name: 'Ministry of Gains', blurb: 'Leg day is a public holiday.',
+    cost: 1.2e26, rate: 1.8e20, lp: 22e3,
+    tools: [
+      { name: 'National Bench Press', blurb: 'Everyone gets one rep.' },
+      { name: 'Creatine in the Tap Water', blurb: 'Voted in by you.' },
+      { name: 'Mandatory Mirrors', blurb: 'One per citizen, minimum.' },
+      { name: 'Shirtless Parliament', blurb: 'Attendance has never been higher.' },
+    ],
+  },
+  {
+    id: 'n_drop', stage: 2, name: 'National Shipping Fleet', blurb: 'Four hundred ships. Same 40 days.',
+    cost: 1.1e27, rate: 1.2e21, lp: 34.1e3,
+    tools: [
+      { name: 'Harbours on Every Beach', blurb: 'Swimming moved online.' },
+      { name: 'Customs, but Faster', blurb: 'You stamp your own forms.' },
+      { name: 'Strategic Gadget Reserve', blurb: 'Nine million posture correctors.' },
+      { name: 'Inland Sea', blurb: 'The warehouse needed a view.' },
+    ],
+  },
+  {
+    id: 'n_youtube', stage: 2, name: 'State Television', blurb: 'One channel. It is about you.',
+    cost: 1.1e28, rate: 7.8e21, lp: 52.9e3,
+    tools: [
+      { name: 'Six O\'Clock Vlogs', blurb: 'Weather, then your morning routine.' },
+      { name: 'Subscribe Button on the Remote', blurb: 'It is the only button.' },
+      { name: 'National Anthem Remix', blurb: 'Drops at the chorus.' },
+      { name: 'Documentary About the Documentary', blurb: 'Eleven parts so far.' },
+    ],
+  },
+  {
+    id: 'n_pod', stage: 2, name: 'Merch Mills', blurb: 'Every citizen is a medium.',
+    cost: 1e29, rate: 5e22, lp: 81.9e3,
+    tools: [
+      { name: 'Uniform Uniforms', blurb: 'They all say GRIND.' },
+      { name: 'Sheep With Logos', blurb: 'Pre-printed wool.' },
+      { name: 'Hoodie Subsidies', blurb: 'Winter is a launch window.' },
+      { name: 'Flag Factory', blurb: 'Limited drop. Every week.' },
+    ],
+  },
+  {
+    id: 'n_smma', stage: 2, name: 'Ministry of Marketing', blurb: 'The deficit is now a "journey".',
+    cost: 9.8e29, rate: 3.3e23, lp: 127e3,
+    tools: [
+      { name: 'Rebranded Roads', blurb: 'They are called funnels.' },
+      { name: 'Census of Leads', blurb: 'Everyone is warm.' },
+      { name: 'Slogan Laboratory', blurb: '"A country, but better."' },
+      { name: 'Pop-Up Embassies', blurb: 'Exit through the gift shop.' },
+    ],
+  },
+  {
+    id: 'n_trading', stage: 2, name: 'Central Bank of You', blurb: 'The money has filters.',
+    cost: 9.3e30, rate: 2.1e24, lp: 197e3,
+    tools: [
+      { name: 'Gold Reserve', blurb: 'Gold-coloured reserve.' },
+      { name: 'Interest Rate Wheel', blurb: 'You spin it on Mondays.' },
+      { name: 'Green Candles Act', blurb: 'Red is now illegal.' },
+      { name: 'Mint Condition', blurb: 'You print your own dip.' },
+    ],
+  },
+  {
+    id: 'n_aiaa', stage: 2, name: 'Robot Workforce', blurb: 'Unemployment is up. So is the vibe.',
+    cost: 8.8e31, rate: 1.4e25, lp: 305e3,
+    tools: [
+      { name: 'Automated Queues', blurb: 'Robots wait in line for you.' },
+      { name: 'Civil Servers', blurb: 'They run on tax returns.' },
+      { name: 'National Chatbot', blurb: 'It apologises in nine languages.' },
+      { name: 'Robots Hiring Robots', blurb: 'The interviews take a millisecond.' },
+    ],
+  },
+  {
+    id: 'n_course', stage: 2, name: 'Compulsory Webinars', blurb: 'School starts at 6 with a cold plunge.',
+    cost: 8.4e32, rate: 8.9e25, lp: 473e3,
+    tools: [
+      { name: 'Homework Upsells', blurb: 'Answers sold separately.' },
+      { name: 'Doctor of Larp', blurb: 'You can now operate. On funnels.' },
+      { name: 'Textbook About You', blurb: 'Chapter one: also you.' },
+      { name: 'Exam Fast Pass', blurb: 'Skips the learning part.' },
+    ],
+  },
+  {
+    id: 'n_saas', stage: 2, name: 'Silicon Valleys', blurb: 'You bought all the valleys.',
+    cost: 8e33, rate: 5.8e26, lp: 733e3,
+    tools: [
+      { name: 'National Beta', blurb: 'The country is in early access.' },
+      { name: 'Subscription Citizenship', blurb: 'Cancel any time. In person. By fax.' },
+      { name: 'Cloud Seeding Round', blurb: 'It rains term sheets.' },
+      { name: 'Tax Software', blurb: 'You wrote it. You always win.' },
+    ],
+  },
+  {
+    id: 'n_circle', stage: 2, name: 'Royal Court', blurb: 'Everyone here is a founder.',
+    cost: 7.6e34, rate: 3.8e27, lp: 1.1e6,
+    tools: [
+      { name: 'Knighthood Checkout', blurb: 'Three easy payments.' },
+      { name: 'Crown With Bluetooth', blurb: 'It pairs with the throne.' },
+      { name: 'Royal Podcast', blurb: 'The queen is the producer.' },
+      { name: 'Dukes of Hazard Insurance', blurb: 'They sell both.' },
+    ],
+  },
+  // <<< country_businesses
+  // >>> world_businesses
+  {
+    id: 'w_gym', stage: 3, name: 'Gravity Gym', blurb: 'You turned gravity up. For gains.',
+    cost: 6e36, rate: 1.3e30, lp: 1.6e6,
+    tools: [
+      { name: 'Earthquake Squats', blurb: 'Please warn the neighbours.' },
+      { name: 'Ocean Shaker Bottle', blurb: 'One scoop per tide.' },
+      { name: 'Planet-Sized Kettlebell', blurb: 'It has its own weather.' },
+      { name: 'Tectonic Plates, 20 kg', blurb: 'Finally, real plates.' },
+    ],
+  },
+  {
+    id: 'w_drop', stage: 3, name: 'Continental Drift Shipping', blurb: 'Delivery moves with the plates.',
+    cost: 6.6e37, rate: 9.4e30, lp: 2.5e6,
+    tools: [
+      { name: 'Pangaea Express', blurb: 'Puts the warehouses back together.' },
+      { name: 'Trade Winds', blurb: 'You trademarked wind.' },
+      { name: 'Eighth Continent', blurb: 'It is mostly returns.' },
+      { name: 'Time Zone Removal', blurb: 'Everything arrives today.' },
+    ],
+  },
+  {
+    id: 'w_youtube', stage: 3, name: 'Every Screen on Earth', blurb: 'Fridges included.',
+    cost: 7.3e38, rate: 6.6e31, lp: 3.8e6,
+    tools: [
+      { name: 'Unskippable Sunrise', blurb: 'Thirty seconds, then daylight.' },
+      { name: 'Billion View Button', blurb: 'You press it.' },
+      { name: 'Dream Sponsorships', blurb: 'Tonight\'s nap is brought to you by you.' },
+      { name: 'Closed Captions for Birds', blurb: 'They were talking about you.' },
+    ],
+  },
+  {
+    id: 'w_pod', stage: 3, name: 'Clothing for Countries', blurb: 'Flags, but in medium.',
+    cost: 8e39, rate: 4.7e32, lp: 6e6,
+    tools: [
+      { name: 'Mountain Beanies', blurb: 'Snow is so last season.' },
+      { name: 'Desert Tank Tops', blurb: 'Extra large. Very extra.' },
+      { name: 'Socks for Peninsulas', blurb: 'Italy finally has a boot and a sock.' },
+      { name: 'Quarter-Zip for the Equator', blurb: 'It opens on Thursdays.' },
+    ],
+  },
+  {
+    id: 'w_smma', stage: 3, name: 'World Marketing Office', blurb: 'Earth has a brand book now.',
+    cost: 8.8e40, rate: 3.3e33, lp: 9.2e6,
+    tools: [
+      { name: 'Planet Logo Refresh', blurb: 'Same circle. New invoice.' },
+      { name: 'Cold Call to Everyone', blurb: 'All at once. Very loud.' },
+      { name: 'Season Naming Rights', blurb: 'Next up: Sponsored Autumn.' },
+      { name: 'Testimonials From Whales', blurb: 'Five stars, very long.' },
+    ],
+  },
+  {
+    id: 'w_trading', stage: 3, name: 'The Global Economy', blurb: 'You bought the dip. And the rest.',
+    cost: 9.7e41, rate: 2.3e34, lp: 1.4e7,
+    tools: [
+      { name: 'One Currency', blurb: 'Your face, both sides.' },
+      { name: 'Buy the Horizon', blurb: 'It always looks further up.' },
+      { name: 'Stock Market in a Box', blurb: 'The box is also for sale.' },
+      { name: 'Infinite Leverage', blurb: 'Do not ask what it is attached to.' },
+    ],
+  },
+  {
+    id: 'w_aiaa', stage: 3, name: 'Robot Population', blurb: 'They outnumber us. They like your posts.',
+    cost: 1.1e43, rate: 1.6e35, lp: 2.2e7,
+    tools: [
+      { name: 'Robot Fans', blurb: 'They queue overnight. They do not sleep.' },
+      { name: 'Self-Driving Continents', blurb: 'Parking is difficult.' },
+      { name: 'Weather API', blurb: 'Rain is a premium feature.' },
+      { name: 'Planet Autopilot', blurb: 'You can finally let go.' },
+    ],
+  },
+  {
+    id: 'w_course', stage: 3, name: 'School of Earth', blurb: 'Eight billion students. One module.',
+    cost: 1.2e44, rate: 1.2e36, lp: 3.4e7,
+    tools: [
+      { name: 'Global Certificate', blurb: 'Accepted nowhere. Printed everywhere.' },
+      { name: 'Recess Webinar', blurb: 'It is about recess.' },
+      { name: 'Alumni Planet', blurb: 'Donations open.' },
+      { name: 'Teacher\'s Edition of You', blurb: 'Has the answers in the back.' },
+    ],
+  },
+  {
+    id: 'w_saas', stage: 3, name: 'The Internet', blurb: 'Now with a monthly plan.',
+    cost: 1.3e45, rate: 8.1e36, lp: 5.3e7,
+    tools: [
+      { name: 'Paywall Around the Ocean', blurb: 'Fish get a free trial.' },
+      { name: 'Login With Your Face', blurb: 'Not theirs. Yours.' },
+      { name: 'Terms and Conditions of Earth', blurb: 'Everyone scrolled past it.' },
+      { name: 'Undo Button for History', blurb: 'Enterprise only.' },
+    ],
+  },
+  {
+    id: 'w_circle', stage: 3, name: 'World Group Chat', blurb: 'Eight billion members. One admin.',
+    cost: 1.4e46, rate: 5.7e37, lp: 8.3e7,
+    tools: [
+      { name: 'Pinned Message', blurb: 'It is a photo of you.' },
+      { name: 'Mute the Hemisphere', blurb: 'They were asleep anyway.' },
+      { name: 'Summit on an Actual Summit', blurb: 'Bring a jacket.' },
+      { name: 'Admin Rights to Gravity', blurb: 'You promised to be careful.' },
+    ],
+  },
+  // <<< world_businesses
 ];
 export const stageOf = (x: { stage?: Stage }): Stage => x.stage ?? 0;
 
@@ -263,9 +469,17 @@ export const HOUSES: House[] = [
   { id: 'city', stage: 1, name: '{name} City', blurb: 'The last mayor needed the money.', cost: 6e14, lp: 28e3, mult: 14, accent: '#ffb35c' },
   { id: 'harbour', stage: 1, name: 'Harbour District', blurb: 'Your ships. Somebody else\'s containers.', cost: 3e16, lp: 48e3, mult: 20, accent: '#5fd0e0' },
   { id: 'downtown', stage: 1, name: 'Downtown', blurb: 'Forty towers. One name on all of them.', cost: 4e18, lp: 130e3, mult: 30, accent: '#b98bff' },
+  // >>> country_world_places
+  { id: 'country', stage: 2, name: '{name}land', blurb: 'The old king wanted to travel more.', cost: 6e26, lp: 4.5e6, mult: 45, accent: '#8fce7a' },
+  { id: 'farmbelt', stage: 2, name: 'Farm Belt', blurb: 'Miles of fields. They grow followers.', cost: 2e30, lp: 1.2e7, mult: 70, accent: '#ffd84a' },
+  { id: 'capital', stage: 2, name: 'Capital Region', blurb: 'Moved closer to your couch.', cost: 4e33, lp: 3.5e7, mult: 110, accent: '#ffb35c' },
+  { id: 'world', stage: 3, name: 'Planet {name}', blurb: 'Earth was already taken. By you.', cost: 3e37, lp: 1.8e8, mult: 170, accent: '#5fd0ff' },
+  { id: 'seas', stage: 3, name: 'The Seven Seas', blurb: 'You negotiated it down from eight.', cost: 3e42, lp: 7e8, mult: 260, accent: '#5fb7e0' },
+  { id: 'orbit', stage: 3, name: 'Low Orbit', blurb: 'Great light. No permits.', cost: 1e47, lp: 2.5e9, mult: 400, accent: '#b98bff' },
+  // <<< country_world_places
 ];
 
-export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky';
+export type ItemKind = 'look' | 'fit' | 'setup' | 'flex' | 'brand' | 'landmark' | 'sky' | 'orbit';
 export type Item = {
   id: string; name: string; blurb: string; kind: ItemKind;
   cost: number; lp: number;
@@ -281,7 +495,7 @@ export type Item = {
 
 export const KIND_LABEL: Record<ItemKind, string> = {
   look: 'Looks', fit: 'Fits', setup: 'Desk setup', flex: 'Flexes',
-  brand: 'Your face on things', landmark: 'Landmarks', sky: 'In the sky',
+  brand: 'Your face on things', landmark: 'Landmarks', sky: 'In the sky', orbit: 'In space',
 };
 
 export const ITEMS: Item[] = [
@@ -330,4 +544,36 @@ export const ITEMS: Item[] = [
   { id: 'statue', name: 'Golden Statue of You', blurb: 'Ninety metres tall, still taking a selfie.', kind: 'landmark', cost: 1.2e26, lp: 400e3, house: 9, income: 8 },
   { id: 'dome', name: 'Glass Dome', blurb: 'You cancelled weather.', kind: 'sky', cost: 1.8e26, lp: 150e3, house: 9, income: 0.5 },
   { id: 'lasers', name: 'Laser Eyes for the Statue', blurb: 'The next country has complained.', kind: 'brand', cost: 3e26, lp: 250e3, house: 9, income: 0.5, needs: 'statue' },
+  // >>> country_things
+  { id: 'interns', name: 'Army of Interns', blurb: 'They march for exposure.', kind: 'brand', cost: 9e26, lp: 200e3, house: 10, income: 0.5 },
+  { id: 'money', name: 'Money With Your Face', blurb: 'Accepted in most of your shops.', kind: 'brand', cost: 4.4e27, lp: 266e3, house: 10, income: 0.6 },
+  { id: 'highways', name: 'Highways to Nowhere', blurb: 'They all lead back to your billboard.', kind: 'landmark', cost: 2.1e28, lp: 353e3, house: 10, income: 0.7 },
+  { id: 'crops', name: 'Crop Circle Logo', blurb: 'The aliens asked for the font.', kind: 'landmark', cost: 1e29, lp: 469e3, house: 10, tap: 0.15 },
+  { id: 'town', name: 'Town of {name}', blurb: 'Population: fans.', kind: 'landmark', cost: 5.1e29, lp: 622e3, house: 11, income: 1 },
+  { id: 'anthem', name: 'Anthem Towers', blurb: 'It is your podcast intro. Every hour.', kind: 'brand', cost: 2.5e30, lp: 826e3, house: 11, income: 1.2 },
+  { id: 'train', name: 'Bullet Train', blurb: 'Zero stops. That is the feature.', kind: 'landmark', cost: 1.2e31, lp: 1.1e6, house: 11, income: 1.5 },
+  { id: 'larpland', name: 'Larpland Theme Park', blurb: 'The queue is the ride.', kind: 'landmark', cost: 5.9e31, lp: 1.5e6, house: 11, income: 2 },
+  { id: 'flag', name: 'World\'s Biggest Flag', blurb: 'It is mostly teeth.', kind: 'brand', cost: 2.9e32, lp: 1.9e6, house: 12, income: 2.5 },
+  { id: 'weather', name: 'Personal Weather', blurb: 'It only rains on the neighbours.', kind: 'sky', cost: 1.4e33, lp: 2.6e6, house: 12, tap: 0.2 },
+  { id: 'ringwall', name: 'Border of Ring Lights', blurb: 'The coast has never looked younger.', kind: 'landmark', cost: 6.9e33, lp: 3.4e6, house: 12, income: 4 },
+  { id: 'volcano', name: 'Volcano With a VIP Area', blurb: 'Bottle service near the lava.', kind: 'landmark', cost: 3.4e34, lp: 4.5e6, house: 12, income: 5 },
+  { id: 'mount', name: 'Mount You', blurb: 'Carved in one night. By robots. With notes.', kind: 'landmark', cost: 1.6e35, lp: 6e6, house: 12, income: 8 },
+  { id: 'launchpad', name: 'Launch Pad', blurb: 'Every founder has one eventually.', kind: 'sky', cost: 8e35, lp: 8e6, house: 12, income: 12 },
+  // <<< country_things
+  // >>> world_things
+  { id: 'satellites', name: 'Selfie Satellites', blurb: 'Every angle. Every orbit.', kind: 'orbit', cost: 8e37, lp: 1.2e7, house: 13, income: 4 },
+  { id: 'alienboard', name: 'Billboard for Aliens', blurb: 'Reads: "DM me for prices".', kind: 'orbit', cost: 5.7e38, lp: 1.6e7, house: 13, income: 5 },
+  { id: 'smile', name: 'Smile Canal', blurb: 'Dug across three continents. Worth it.', kind: 'landmark', cost: 4.1e39, lp: 2.2e7, house: 13, income: 6 },
+  { id: 'aurora', name: 'Sponsored Northern Lights', blurb: 'They spell your promo code.', kind: 'sky', cost: 2.9e40, lp: 3e7, house: 13, tap: 0.25 },
+  { id: 'pinksea', name: 'Oceans in Your Brand Colour', blurb: 'The fish signed a release form.', kind: 'brand', cost: 2.1e41, lp: 4e7, house: 14, income: 10 },
+  { id: 'orbitlambo', name: 'Lambo in Orbit', blurb: 'Zero miles on the clock.', kind: 'orbit', cost: 1.5e42, lp: 5.4e7, house: 14, income: 12 },
+  { id: 'station', name: 'Penthouse Space Station', blurb: 'No neighbours above you.', kind: 'orbit', cost: 1.1e43, lp: 7.3e7, house: 14, income: 15 },
+  { id: 'goldyou', name: 'Statue Visible From Space', blurb: 'The space station complained.', kind: 'landmark', cost: 7.6e43, lp: 9.9e7, house: 14, income: 20 },
+  { id: 'comet', name: 'Comet With Your Handle', blurb: 'Comes back every 76 years. Like your ex-clients.', kind: 'sky', cost: 5.4e44, lp: 1.3e8, house: 15, income: 25 },
+  { id: 'ring', name: 'Ring Light Around the Planet', blurb: 'Saturn is copying you.', kind: 'orbit', cost: 3.9e45, lp: 1.8e8, house: 15, income: 35 },
+  { id: 'elevator', name: 'Space Elevator', blurb: 'The music is your podcast.', kind: 'landmark', cost: 2.7e46, lp: 2.4e8, house: 15, tap: 0.3 },
+  { id: 'planetshades', name: 'Sunglasses for the Planet', blurb: 'It looks up at the sun a lot.', kind: 'brand', cost: 2e47, lp: 3.3e8, house: 15, income: 50 },
+  { id: 'goldenhour', name: 'Permanent Golden Hour', blurb: 'You moved the sun a little.', kind: 'sky', cost: 1.4e48, lp: 4.4e8, house: 15, income: 70 },
+  { id: 'moon', name: 'Your Face on the Moon', blurb: 'The tides look up to you.', kind: 'orbit', cost: 1e49, lp: 6e8, house: 15, income: 120 },
+  // <<< world_things
 ];

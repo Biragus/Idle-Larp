@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { HOUSES, HUSTLES, ITEMS, STAGES } from '../src/game/data.ts';
+import { HOUSES, HUSTLES, ITEMS, STAGES, stageOf } from '../src/game/data.ts';
 import { cash, duration, short } from '../src/game/format.ts';
 import * as L from '../src/game/logic.ts';
 import * as O from '../src/game/offers.ts';
@@ -164,4 +164,24 @@ test('getting exposed needs every place and every thing', () => {
     assert.equal(L.canExpose(s), false, i.id);
     assert.equal(L.getExposed(s, 0), s);
   }
+});
+
+test('each stage opens on its first place and its businesses wait for it', () => {
+  for (const stage of STAGES.keys()) {
+    if (!stage) continue;
+    const at = HOUSES.findIndex((h) => stageOf(h) === stage), h = HUSTLES.find((x) => stageOf(x) === stage)!;
+    const before = fresh({ house: at - 1, money: 1e60, bonusLp: 1e12 });
+    assert.equal(L.buyLevels(before, h, 1), before, h.id);
+    const after = L.buyHouse(before);
+    assert.equal(L.stageNow(after), stage);
+    assert.ok(L.income(L.buyLevels(after, h, 1)) > 0);
+    assert.ok(O.rollOffer(after, () => 0.99).title && O.rollOffer(after, () => 0).title, 'has its own good news');
+    assert.equal(HUSTLES.filter((x) => stageOf(x) === stage).length, 10);
+  }
+});
+
+test('names fit every kind of place and thing', () => {
+  const name = (id: string, who: string) => L.placeName([...HOUSES, ...ITEMS].find((x) => x.id === id)!, who);
+  assert.deepEqual(['country', 'town', 'world'].map((id) => name(id, 'Dave')), ['Daveland', 'Town of Dave', 'Planet Dave']);
+  assert.deepEqual(['country', 'town', 'world'].map((id) => name(id, '')), ['Yourland', 'Town of You', 'Planet You']);
 });

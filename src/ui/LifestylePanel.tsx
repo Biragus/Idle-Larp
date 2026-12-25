@@ -8,8 +8,8 @@ import { act, feedback, useGame } from '../store';
 import { Bar, Box, Btn, C, Icon, T } from './kit';
 
 /** Section order: this stage's kinds first. */
-const HOME: ItemKind[] = ['look', 'fit', 'setup', 'flex'], CITY: ItemKind[] = ['landmark', 'brand', 'sky'];
-const KINDS = [[...HOME, ...CITY], [...CITY, ...HOME]];
+const HOME: ItemKind[] = ['look', 'fit', 'setup', 'flex'], BIG: ItemKind[] = ['landmark', 'brand', 'sky', 'orbit'];
+const KINDS = [[...HOME, ...BIG], [...BIG, ...HOME], [...BIG, ...HOME], ['orbit', 'landmark', 'brand', 'sky', ...HOME] as ItemKind[]];
 
 const effect = (i: Item) => (i.income ? `+${Math.round(i.income * 100)}% income` : `Taps pay +${Math.round((i.tap ?? 0) * 100)}% of $/s`);
 
@@ -26,7 +26,7 @@ const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
           <T size={14} color={C.dim}>{next.blurb}</T>
           <T size={13} color={C.larp}>{`All income x${+(next.mult / HOUSES[house].mult).toFixed(2)}`}</T>
         </View>
-        <Btn label={cash(next.cost)} sub={lp < next.lp ? 'Locked' : stageOf(next) ? (next.id === 'city' ? 'Buy it' : 'Build') : 'Move in'} disabled={lp < next.lp || !rich}
+        <Btn label={cash(next.cost)} sub={lp < next.lp ? 'Locked' : stageOf(next) ? (stageOf(next) !== stageOf(HOUSES[house]) ? 'Buy it' : 'Build') : 'Move in'} disabled={lp < next.lp || !rich}
           onPress={() => { if (act(buyHouse)) { feedback('big'); onMove(); } }} />
       </View>
       <View style={{ gap: 3 }}>
@@ -59,12 +59,12 @@ const Expose = memo(function Expose({ onExpose }: { onExpose: () => void }) {
 });
 
 const Row = memo(function Row({ i }: { i: Item }) {
-  const { owned, locked, rich, where } = useGame((s) => ({ where: i.needs && s.house >= i.house ? ITEMS.find((x) => x.id === i.needs)!.name : placeName(HOUSES[i.house], s.name), owned: s.items.includes(i.id), locked: i.house > s.house || (!!i.needs && !s.items.includes(i.needs)), rich: s.money >= i.cost }));
+  const { owned, locked, rich, where, name } = useGame((s) => ({ name: placeName(i, s.name), where: i.needs && s.house >= i.house ? ITEMS.find((x) => x.id === i.needs)!.name : placeName(HOUSES[i.house], s.name), owned: s.items.includes(i.id), locked: i.house > s.house || (!!i.needs && !s.items.includes(i.needs)), rich: s.money >= i.cost }));
   return (
     <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, opacity: locked ? 0.75 : 1 }}>
       <Icon name={locked ? 'lock' : i.id} size={38} />
       <View style={{ flex: 1 }}>
-        <T size={16}>{i.name}</T>
+        <T size={16}>{name}</T>
         <T size={14} color={C.dim}>{locked ? stageOf(HOUSES[i.house]) ? `Needs ${where}` : `Move to ${where} first` : i.blurb}</T>
         <T size={13} color={C.larp}>{`${effect(i)}  +${short(i.lp)} LP`}</T>
       </View>

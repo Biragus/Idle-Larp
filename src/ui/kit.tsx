@@ -53,7 +53,7 @@ export function Btn({ label, sub, onPress, disabled, tone = 'buy', style, access
 /** A row of small either/or buttons. */
 export function Choice<V extends string | number>({ options, value, onPick }: { options: [V, string][]; value: V; onPick: (v: V) => void }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 6 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {options.map(([v, label]) => (
         <Pressable key={v} onPress={() => onPick(v)} accessibilityRole="button" accessibilityState={{ selected: v === value }}
           hitSlop={4} style={{ minWidth: 48, height: 38, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: C.ink, backgroundColor: v === value ? C.gold : C.panel }}>

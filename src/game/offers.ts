@@ -21,6 +21,14 @@ const CASH: Story[][] = [[
   { icon: 'ev_viral', title: 'Tourists found your city', text: 'They came for the food. They left with nine mugs.' },
   { icon: 'ev_mail', title: 'A tax refund. From yourself', text: 'You approved it in record time.' },
   { icon: 'ev_deal', title: 'Naming rights sold', text: 'The sewer is now sponsored.' },
+], [
+  { icon: 'ev_viral', title: 'Your anthem is trending', text: 'Mostly in countries that cannot turn it off.' },
+  { icon: 'ev_mail', title: 'A postcard from the old king', text: 'He is happier now. He sent a tip.' },
+  { icon: 'ev_deal', title: 'You sold the weekend', text: 'An energy drink owns Saturdays now.' },
+], [
+  { icon: 'ev_viral', title: 'The whole planet liked your post', text: 'Eight billion likes. One comment: "ok".' },
+  { icon: 'ev_mail', title: 'Aliens replied to your DM', text: 'They asked for your rates. They paid in advance.' },
+  { icon: 'ev_deal', title: 'The equator got a sponsor', text: 'Forty thousand kilometres of ad space.' },
 ]];
 const LP: Story[][] = [[
   { icon: 'ev_mic', title: 'A podcast wants you on', text: 'They need a guest by four. They have asked everyone.' },
@@ -30,6 +38,14 @@ const LP: Story[][] = [[
   { icon: 'ev_mic', title: 'You got the keys to the city', text: 'You handed them to yourself, on a stage.' },
   { icon: 'ev_tick', title: 'Man of the Year', text: 'The magazine is yours. So was the vote.' },
   { icon: 'ev_fan', title: 'A parade in your honour', text: 'Attendance was mandatory, but still.' },
+], [
+  { icon: 'ev_mic', title: 'You addressed the nation', text: 'You mostly addressed your morning routine.' },
+  { icon: 'ev_tick', title: 'You won the election', text: 'You were the only box on the paper.' },
+  { icon: 'ev_fan', title: 'A baby was named after you', text: 'So was every other baby. It is the law.' },
+], [
+  { icon: 'ev_mic', title: 'You spoke for all of humanity', text: 'Humanity has asked for a follow-up call.' },
+  { icon: 'ev_tick', title: 'Earth is now a verified planet', text: 'Mars is still waiting to hear back.' },
+  { icon: 'ev_fan', title: 'The whales learned your name', text: 'They sing it. It takes forty minutes.' },
 ]];
 
 const pick = <X,>(list: readonly X[], rng: () => number) => list[Math.min(list.length - 1, Math.floor(rng() * list.length))];

@@ -35,18 +35,25 @@ export function NameInput({ onDone }: { onDone?: () => void }) {
   );
 }
 
+/** Said when a new stage opens. */
+const OPENING: Record<string, [string, string]> = {
+  city: ['You bought a whole city. Whose name goes on the sign?', 'Your hustles keep earning. Now you run companies.'],
+  country: ['One city was not enough, so you bought the country around it. The map needs a name.', 'Everything you own keeps earning. Now you run whole industries.'],
+  world: ['You ran out of country. Earth has agreed to a rebrand.', 'Everything you own keeps earning. Now you run empires.'],
+};
+
 export function MoveSheet({ house, onClose }: { house: number; onClose: () => void }) {
-  const h = HOUSES[house], stage = stageOf(h);
+  const h = HOUSES[house], stage = stageOf(h), opening = OPENING[h.id];
   const name = useGame((s) => s.name);
   return (
     <Sheet>
       <Image source={ART[`thumb_${h.id}` as ArtName]} resizeMode="cover" style={{ width: '100%', height: 170 }} />
       <T size={26} color={h.accent}>{placeName(h, name)}</T>
-      {h.id === 'city' ? (
+      {opening ? (
         <>
-          <T>You bought a whole city. Whose name goes on the sign?</T>
+          <T>{opening[0]}</T>
           <NameInput onDone={onClose} />
-          <T size={14} color={C.dim}>Your hustles keep earning. Now you run companies.</T>
+          <T size={14} color={C.dim}>{opening[1]}</T>
         </>
       ) : <T>{`${h.blurb} New stuff is waiting in ${STAGES[stage].things}.`}</T>}
       <Btn label={stage ? 'Cut the ribbon' : 'Post a room tour'} onPress={onClose} />
@@ -55,7 +62,7 @@ export function MoveSheet({ house, onClose }: { house: number; onClose: () => vo
 }
 
 const COMMENTS: [string, string][] = [
-  ['receipts.daily', 'thread: the "city" is a scale model'],
+  ['receipts.daily', 'thread: the "planet" is a painted beach ball'],
   ['statue_inspector', 'it is chocolate. the foil is gold'],
   ['former_mayor', 'he paid me in prop money'],
   ['student_0417', 'module 4 was just him breathing'],

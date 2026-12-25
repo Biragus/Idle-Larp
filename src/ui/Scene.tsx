@@ -1,14 +1,14 @@
 import { memo, useCallback, useEffect, useRef, useState, type Ref, useImperativeHandle } from 'react';
 import { Animated, Easing, Image, Platform, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { ART, BOX, SCENE_H, SCENE_W, type ArtName } from '../art';
-import { HOUSES, HUSTLES, stageOf } from '../game/data.ts';
+import { HOUSES, HUSTLES, ITEMS, STAGES, stageOf, type Stage } from '../game/data.ts';
 import { cash } from '../game/format.ts';
 import { bodyStage, income, levelOf, placeName, stageNow, tap, tapValue, type GameState } from '../game/logic.ts';
 import { act, feedback, getState, useGame } from '../store';
 import { C, FONT, T } from './kit';
 
 /** When the view is shorter than the scene: what to centre on, and the highest thing never to cut off. One per stage. */
-const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }];
+const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }, { focus: 124, keep: 92 }, { focus: 122, keep: 92 }];
 const WEB = Platform.OS === 'web';
 
 const outfitOf = (has: (id: string) => boolean) => (has('suit') ? 3 : has('quarterzip') ? 2 : has('hoodie') ? 1 : 0);
@@ -34,37 +34,79 @@ function roomLayers(s: GameState, frame: 0 | 1): ArtName[] {
   ];
 }
 
-const COMPANIES = HUSTLES.filter((h) => stageOf(h) === 1);
-/** Companies get a taller building at this level. */
+/** Businesses get a taller building at this level. */
 const TALL = 25;
 
-function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
+/** Shorthands for the big screens: things owned, places built, and one building per business. */
+function owned(s: GameState) {
   const has = (id: string) => s.items.includes(id);
-  const own = (...ids: string[]) => ids.filter(has).map((id) => `item_${id}` as ArtName);
   const built = (id: string) => s.house >= HOUSES.findIndex((h) => h.id === id);
-  const place = (...ids: string[]) => ids.filter(built).map((id) => `place_${id}` as ArtName);
+  return {
+    has,
+    own: (...ids: string[]) => ids.filter(has).map((id) => `item_${id}` as ArtName),
+    place: (...ids: string[]) => ids.filter(built).map((id) => `place_${id}` as ArtName),
+    works: (stage: Stage, art: string) => HUSTLES.filter((h) => stageOf(h) === stage)
+      .flatMap((h, i) => (levelOf(s, h) ? [`${art}_${i}_${levelOf(s, h) >= TALL ? 1 : 0}` as ArtName] : [])),
+  };
+}
+
+function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const { has, own, place, works } = owned(s);
   return [
     'city_sky',
     ...(has('fireworks') ? [`fireworks_${frame}` as ArtName] : []), ...own('blimp', 'bigjet'),
     ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'lighthouse'), ...own('stadium', 'airport', 'monorail'),
-    ...COMPANIES.flatMap((h, i) => (levelOf(s, h) ? [`co_${i}_${levelOf(s, h) >= TALL ? 1 : 0}` as ArtName] : [])),
+    ...works(1, 'co'),
     ...(has('statue') ? [`statue_${outfitOf(has)}` as ArtName, ...own('lasers')] : []),
     ...own('dome'), has('taxis') ? 'item_taxis' : `cars_${frame}`,
     ...own('park', 'billboard'), ...place('harbour', 'city'), ...own('yacht', 'bridge', 'cannon'),
   ];
 }
 
-/** Sprites for this state, back to front. */
-const layers = (s: GameState, frame: 0 | 1) => (stageNow(s) === 0 ? roomLayers : cityLayers)(s, frame);
+function countryLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const { own, place, works } = owned(s);
+  return [
+    'land', ...place('farmbelt'), ...own('highways', 'crops', 'flag', 'volcano', 'ringwall', 'mount', 'launchpad', 'train'),
+    ...works(2, 'industry'),
+    ...place('capital'), ...own('anthem', 'larpland', 'town', 'interns', 'weather', 'money'),
+    `boats_${frame}`, ...place('country'),
+  ];
+}
 
-/** The name on the welcome sign, shrunk to fit. Sits over place_city. */
-function CitySign({ scale }: { scale: number }) {
-  const text = useGame((s) => (stageNow(s) === 1 ? placeName(HOUSES.find((h) => h.id === 'city')!, s.name) : ''));
+function worldLayers(s: GameState, frame: 0 | 1): ArtName[] {
+  const { own, place, works } = owned(s);
+  return [
+    'space', ...own('goldenhour', 'moon', 'alienboard', 'comet', 'elevator'), ...place('orbit'),
+    ...works(3, 'empire'), ...own('aurora'),
+    'planet', ...own('pinksea'), `lights_${frame}`, ...place('seas'),
+    ...own('smile', 'planetshades', 'goldyou', 'ring', 'satellites', 'station', 'orbitlambo'), ...place('world'),
+  ];
+}
+
+/** Sprites for this state, back to front. */
+const LAYERS = [roomLayers, cityLayers, countryLayers, worldLayers];
+const layers = (s: GameState, frame: 0 | 1) => LAYERS[stageNow(s)](s, frame);
+
+type SignAt = { id: string; box: [x: number, y: number, w: number, h: number]; size: number };
+/** Names written over blank signs in the art, per stage. A thing's sign shows once it is owned. */
+const SIGNS: SignAt[][] = [
+  [],
+  [{ id: 'city', box: [10, 166, 39, 11], size: 8 }],
+  [{ id: 'country', box: [39, 181, 66, 11], size: 11 }, { id: 'town', box: [89, 157, 40, 8], size: 7 }],
+  [{ id: 'world', box: [32, 187, 80, 11], size: 11 }],
+];
+
+/** Shrinks to fit its sign. */
+function Sign({ id, box: [x, y, w, h], size, scale }: SignAt & { scale: number }) {
+  const text = useGame((s) => {
+    const item = ITEMS.find((i) => i.id === id);
+    return item && !s.items.includes(id) ? '' : placeName(item ?? HOUSES.find((p) => p.id === id)!, s.name);
+  });
   if (!text) return null;
-  const size = Math.min(8 * scale, (37 * scale) / (text.length * 0.44));
+  const fit = Math.min(size * scale, ((w - 2) * scale) / (text.length * 0.44));
   return (
-    <View style={{ position: 'absolute', left: 10 * scale, top: 166 * scale, width: 39 * scale, height: 11 * scale, alignItems: 'center', justifyContent: 'center' }}>
-      <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: FONT, fontSize: size, lineHeight: size * 1.05, color: '#ffffff' }}>{text}</Text>
+    <View style={{ position: 'absolute', left: x * scale, top: y * scale, width: w * scale, height: h * scale, alignItems: 'center', justifyContent: 'center' }}>
+      <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: FONT, fontSize: fit, lineHeight: fit * 1.05, color: '#ffffff' }}>{text}</Text>
     </View>
   );
 }
@@ -168,7 +210,7 @@ export const Scene = memo(function Scene() {
 
   return (
     <View
-      testID="scene" role="button" aria-label={stage ? 'Tap your city to earn money' : 'Grind on the laptop to earn money'}
+      testID="scene" role="button" aria-label={stage ? `Tap your ${STAGES[stage].name.toLowerCase()} to earn money` : 'Grind on the laptop to earn money'}
       {...input}
       style={{ flex: 1, overflow: 'hidden', backgroundColor: C.ink }}
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
@@ -176,7 +218,7 @@ export const Scene = memo(function Scene() {
       {box.w > 0 && (
         <View style={{ position: 'absolute', left: (box.w - w) / 2, top, width: w, height: h, pointerEvents: 'none' }}>
           <Room scale={scale} frame={frame} />
-          <CitySign scale={scale} />
+          {SIGNS[stage].map((sign) => <Sign key={sign.id} {...sign} scale={scale} />)}
         </View>
       )}
       {hint && (
