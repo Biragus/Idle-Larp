@@ -20,8 +20,9 @@ const clock = (t: number) => `day ${1 + Math.floor(t / DAY)} ${String(Math.floor
 let s = L.newGame(0);
 for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
   console.log(`\nRun ${run}, clout ${s.clout}`);
-  let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0, finale = false;
-  while (!(L.canExpose(s) && s.items.length === ITEMS.length) && t < 40 * DAY) {
+  let t = 0, played = 0, buys = 0, since = 0, longest = 0, lastBuy = 0, finale = false, early = false;
+  while (!L.isComplete(s) && t < 40 * DAY) {
+    if (!early && L.canExpose(s)) { early = true; console.log(`${clock(t)}  can get exposed for +${L.cloutGain(s) * 10}%`); }
     const now = L.income(s) + L.tapValue(s) * TAPS_PER_S;
     s = L.earn(s, now * STEP); t += STEP; played += STEP;
     const h = L.nextHouse(s);
@@ -30,7 +31,7 @@ for (let run = 1; run <= (process.argv.includes('once') ? 1 : 2); run++) {
       const moved = L.buyHouse(s);
       if (moved !== s) {
         s = moved;
-        console.log(`${clock(t)}  played ${(played / 3600).toFixed(1).padStart(5)}h  ${HOUSES[s.house].id.padEnd(10)} ${cash(L.income(s)).padStart(8)}/s  LP ${short(L.larpPower(s)).padStart(6)}  bought ${buys - since} things, longest wait ${Math.round(longest / 60)}m played`);
+        console.log(`${clock(t)}  played ${(played / 3600).toFixed(1).padStart(5)}h  ${HOUSES[s.house].id.padEnd(10)} ${cash(L.income(s)).padStart(8)}/s  LP ${short(L.larpPower(s)).padStart(6)}  bought ${buys - since} things, longest wait ${Math.round(longest / 60)}m played, exposed +${L.cloutGain(s) * 10}%`);
         since = buys; longest = 0; lastBuy = played; break;
       }
       const rate = L.income(s) + L.tapValue(s) * TAPS_PER_S, rich = { ...s, money: Infinity }, lp0 = L.larpPower(s);

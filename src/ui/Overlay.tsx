@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Image, TextInput, View } from 'react-native';
 import { ART, type ArtName } from '../art';
 import { HOUSES, STAGES, stageOf } from '../game/data.ts';
-import { cash, duration } from '../game/format.ts';
-import { cleanName, NAME_MAX, placeName } from '../game/logic.ts';
+import { cash, duration, short } from '../game/format.ts';
+import { cleanName, FINISHED_TAPS, NAME_MAX, placeName } from '../game/logic.ts';
 import { act, getState, save, useGame, type Away } from '../store';
 import { Box, Btn, C, FONT, T } from './kit';
 
@@ -63,21 +63,24 @@ export function MoveSheet({ house, onClose }: { house: number; onClose: () => vo
   );
 }
 
-const COMMENTS: [string, string][] = [
-  ['receipts.daily', 'thread: the "universe" is a screensaver'],
-  ['cosmic_landlord', 'he is three months behind on the galaxy'],
-  ['former_mayor', 'he paid me in prop money'],
-  ['student_0417', 'module 4 was just him breathing'],
-  ['grandma', 'dinner is ready sweetheart'],
+/** Two receipts per stage; Grandma always has the last word. */
+const COMMENTS: [string, string][][] = [
+  [['receipts.daily', 'thread: the "private island" is a hotel day pass'], ['ex_roommate', 'he owes me for the bunk bed']],
+  [['former_mayor', 'he paid me in prop money'], ['cityhall_intern', 'the key to the city opens a locker']],
+  [['border_guard', 'his passport is laminated paper'], ['student_0417', 'module 4 was just him breathing']],
+  [['penguin_facts', 'we never signed anything'], ['the_moon', 'please take the face off']],
+  [['alien_auditor', 'he is three months behind on the galaxy'], ['orion', 'that is not his belt']],
+  [['receipts.daily', 'thread: the "universe" is a screensaver'], ['alien_auditor', 'he is three months behind on all of it']],
 ];
 
-export const ExposeSheet = ({ gain, onCancel, onConfirm }: { gain: number; onCancel: () => void; onConfirm: () => void }) => (
+export const ExposeSheet = ({ gain, stage, finished, onCancel, onConfirm }: { gain: number; stage: number; finished: boolean; onCancel: () => void; onConfirm: () => void }) => (
   <Sheet>
     <T size={26} color="#ffb3c4">You got exposed</T>
     <View style={{ gap: 8, backgroundColor: C.bg, padding: 10 }}>
-      {COMMENTS.map(([who, what]) => <View key={who}><T size={14} color={C.gold}>{who}</T><T>{what}</T></View>)}
+      {[...COMMENTS[stage], ['grandma', 'dinner is ready sweetheart']].map(([who, what]) => <View key={who}><T size={14} color={C.gold}>{who}</T><T>{what}</T></View>)}
     </View>
     <T>{`Back to the basement with nothing but your name. Everyone knows it now: +${gain}% income and tap cash, forever.`}</T>
+    {finished && <T size={18} color={C.gold}>{`And you finished the game: every tap pays x${short(FINISHED_TAPS)}, forever.`}</T>}
     <Btn tone="bad" label="Start the redemption arc" onPress={onConfirm} />
     <Btn tone="plain" label="Deny everything" onPress={onCancel} />
   </Sheet>

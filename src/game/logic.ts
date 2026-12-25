@@ -19,6 +19,10 @@ export type GameState = {
   /** Permanent, survives getting exposed */
   clout: number;
   exposures: number;
+  /** Got exposed after owning everything. Taps pay FINISHED_TAPS times more from then on. */
+  finished: boolean;
+  /** The newest portrait the player has looked at, as a place number */
+  look: number;
   lastSeen: number;
   /** Larp Power from watched offers; lost when exposed */
   bonusLp: number;
@@ -34,6 +38,7 @@ export type BuyAmount = 1 | 10 | 'max';
 
 export const TAP_VALUE = 1;
 export const CLOUT_BONUS = 0.1;
+export const FINISHED_TAPS = 1e9;
 export const OFFLINE_RATE = 0.5;
 export const OFFLINE_CAP_S = 8 * 3600;
 const CLOUT_UNIT = 1e12;
@@ -41,7 +46,7 @@ const CLOUT_UNIT = 1e12;
 export function newGame(now: number): GameState {
   return {
     version: 2, money: 0, runEarned: 0, taps: 0, levels: {}, tools: {}, items: [],
-    house: 0, name: '', clout: 0, exposures: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
+    house: 0, name: '', clout: 0, exposures: 0, finished: false, look: 0, lastSeen: now, bonusLp: 0, haptics: true, sound: true, music: true,
   };
 }
 
@@ -68,7 +73,7 @@ export function income(s: GameState): number {
 export function tapValue(s: GameState): number {
   let share = 0;
   for (const i of ITEMS) if (i.tap && s.items.includes(i.id)) share += i.tap;
-  return TAP_VALUE * cloutMult(s.clout) + income(s) * share;
+  return (TAP_VALUE * cloutMult(s.clout) + income(s) * share) * (s.finished ? FINISHED_TAPS : 1);
 }
 
 export function larpPower(s: GameState): number {
@@ -157,16 +162,27 @@ export function buyHouse(s: GameState): GameState {
   return { ...s, money: s.money - h.cost, house: s.house + 1 };
 }
 
-/** You can only be exposed once there is nothing left to larp: every place and every thing is yours. */
-export const canExpose = (s: GameState) => s.house === HOUSES.length - 1 && s.items.length === ITEMS.length;
+const ISLAND = HOUSES.findIndex((h) => h.id === 'island');
+const HOME_ITEMS = ITEMS.filter((i) => i.house <= ISLAND);
 
-/** 3.5 for every zero earned: a restart should be faster, not instant. */
-export const cloutGain = (s: GameState) => Math.max(5, Math.floor(3.5 * Math.log10(Math.max(1, s.runEarned / CLOUT_UNIT))));
+/** What is left before the first chance to get exposed: the island, and everything you can buy on the way there. */
+export const homeProgress = (s: Pick<GameState, 'items'>) => ({ owned: HOME_ITEMS.filter((i) => s.items.includes(i.id)).length, of: HOME_ITEMS.length });
+export const reachedIsland = (s: Pick<GameState, 'house'>) => s.house >= ISLAND;
+export const canExpose = (s: GameState) => reachedIsland(s) && homeProgress(s).owned === HOME_ITEMS.length;
+
+/** Nothing left to larp: every place and every thing is yours. */
+export const isComplete = (s: Pick<GameState, 'house' | 'items'>) => s.house === HOUSES.length - 1 && s.items.length === ITEMS.length;
+
+/**
+ * Grows with the square of the zeros earned, so going further always beats restarting early
+ * again and again: about 5 on the island, 80 after World, 220 at the end.
+ */
+export const cloutGain = (s: GameState) => 5 + Math.floor(0.055 * Math.log10(Math.max(1, s.runEarned / CLOUT_UNIT)) ** 2);
 
 export function getExposed(s: GameState, now: number): GameState {
   if (!canExpose(s)) return s;
   return {
-    ...newGame(now), clout: s.clout + cloutGain(s), exposures: s.exposures + 1,
+    ...newGame(now), clout: s.clout + cloutGain(s), exposures: s.exposures + 1, finished: s.finished || isComplete(s),
     taps: s.taps, name: s.name, ...prefsOf(s),
   };
 }
@@ -207,7 +223,7 @@ export function parseSave(raw: string | null, now: number): GameState | null {
       version: 2, money: num(p.money), runEarned: num(p.runEarned), taps: num(p.taps), levels, tools,
       items: ITEMS.filter((i) => had.includes(i.id)).map((i) => i.id),
       house: Math.min(HOUSES.length - 1, Math.floor(num(p.house))),
-      name: cleanName(p.name), clout: num(p.clout), exposures: num(p.exposures), lastSeen: num(p.lastSeen, now),
+      name: cleanName(p.name), clout: num(p.clout), exposures: num(p.exposures), finished: p.finished === true, look: Math.floor(num(p.look)), lastSeen: num(p.lastSeen, now),
       bonusLp: num(p.bonusLp), haptics: p.haptics !== false, sound: p.sound !== false, music: p.music !== false,
     };
   } catch {

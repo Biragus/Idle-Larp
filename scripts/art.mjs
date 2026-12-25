@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import * as city from './city.mjs';
 import * as cosmos from './cosmos.mjs';
 import * as planet from './planet.mjs';
+import { mini, portraits } from './portraits.mjs';
 import { Px } from './px.mjs';
 
 const W = 144, H = 208, S = 5;      // scene size, export scale
@@ -510,6 +511,12 @@ for (const id of ['universe', 'edge', 'outside']) save(`thumb_${id}`, cosmos.uni
   save(`icon_g_${k}`, cosmos.federationIcon(i), 8); save(`icon_u_${k}`, cosmos.realityIcon(i), 8);
 });
 for (const [k, p] of Object.entries(cosmos.icons(face))) save(`icon_${k}`, p, 8);
+
+// how he looks at every place
+const basement = rooms.find((r) => r.name === 'basement');
+const dayOne = (f) => [basement(), woodChair(), desk(), person(0, 0, f), head(true, 0, 0, 0), flies(f), laptop()].reduce((p, o) => p.stamp(o, 0, 0), scene()).crop(18, 58, 112, 128);
+const looks = portraits({ face: head(false, 1, 1, 1, false).crop(80, 74, 28, 32), room: basement, stool: woodChair, desk, laptop, body: (f) => person(3, 3, f), bigHead: () => head(false, 1, 1, 1, true), dayOne });
+for (const [id, draw] of Object.entries(looks)) { for (const f of [0, 1]) save(`look_${id}_${f}`, draw(f), 4, true); save(`mini_${id}`, mini(draw(0), id), 3, true); }
 
 // app icon, adaptive icon, splash, favicon
 const hero = () => scene().stamp(person(0, 1, 0), 0, 0).stamp(head(false, 1, 1, 1), 0, 0).crop(74, 70, 40, 40);

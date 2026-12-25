@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { HOUSES, HUSTLES, ITEMS, STAGES, stageOf } from '../src/game/data.ts';
 import { cash, duration, short } from '../src/game/format.ts';
+import { album, FIRST_LOOK, LOOKS } from '../src/game/looks.ts';
 import * as L from '../src/game/logic.ts';
 import * as O from '../src/game/offers.ts';
 
@@ -156,14 +157,46 @@ test('laser eyes wait for the statue', () => {
   for (const i of ITEMS) if (i.needs) assert.ok(ITEMS.some((x) => x.id === i.needs));
 });
 
-test('getting exposed needs every place and every thing', () => {
-  assert.ok(L.canExpose(fresh(everything)));
-  assert.equal(L.canExpose(fresh({ ...everything, house: HOUSES.length - 2 })), false);
-  for (const i of ITEMS) {
-    const s = fresh({ ...everything, items: everything.items.filter((x) => x !== i.id) });
-    assert.equal(L.canExpose(s), false, i.id);
+const ISLAND = HOUSES.findIndex((h) => h.id === 'island');
+const homeItems = ITEMS.filter((i) => i.house <= ISLAND).map((i) => i.id);
+
+test('getting exposed opens once the island and everything before it is owned', () => {
+  assert.ok(L.canExpose(fresh({ house: ISLAND, items: homeItems })));
+  assert.ok(L.canExpose(fresh({ house: ISLAND + 5, items: homeItems })), 'stays open later on');
+  assert.equal(L.canExpose(fresh({ house: ISLAND - 1, items: homeItems })), false);
+  for (const id of homeItems) {
+    const s = fresh({ house: ISLAND, items: homeItems.filter((x) => x !== id) });
+    assert.equal(L.canExpose(s), false, id);
     assert.equal(L.getExposed(s, 0), s);
   }
+});
+
+test('the further you get, the more being exposed pays, and more than restarting early', () => {
+  const gain = (runEarned: number) => L.cloutGain(fresh({ runEarned }));
+  let last = 0;
+  for (let z = 12; z < 90; z += 6) { assert.ok(gain(10 ** z) > last || z < 20, `1e${z}`); last = gain(10 ** z); }
+  assert.ok(gain(1e75) > 20 * gain(1e14));
+});
+
+test('only finishing the game unlocks the tap prize, and it is kept for good', () => {
+  const early = L.getExposed(fresh({ house: ISLAND, items: homeItems, runEarned: 1e14 }), 0);
+  assert.equal(early.finished, false);
+  assert.equal(L.tapValue(early), L.cloutMult(early.clout));
+  const done = L.getExposed(fresh({ ...everything, runEarned: 1e75 }), 0);
+  assert.equal(L.tapValue(done), 1e9 * L.cloutMult(done.clout));
+  assert.equal(L.income({ ...done, levels: { gym: 1 } }), L.income({ ...done, finished: false, levels: { gym: 1 } }), 'income is untouched');
+  assert.ok(L.getExposed({ ...done, house: ISLAND, items: homeItems }, 0).finished);
+  assert.ok(L.parseSave(JSON.stringify(done), 0)!.finished);
+  assert.equal(L.parseSave(JSON.stringify({ version: 2 }), 0)!.finished, false, 'older saves');
+});
+
+test('every place from the city on has a look', () => {
+  const art = readFileSync(new URL('../src/art.ts', import.meta.url), 'utf8');
+  for (const h of album(HOUSES.length - 1)) {
+    assert.ok(LOOKS[h.id], h.id);
+    for (const n of [`look_${h.id}_0`, `look_${h.id}_1`, `mini_${h.id}`]) assert.ok(art.includes(`  ${n}: require`), n);
+  }
+  assert.deepEqual(album(FIRST_LOOK).map((h) => h.id), ['basement', 'city']);
 });
 
 test('each stage opens on its first place and its businesses wait for it', () => {

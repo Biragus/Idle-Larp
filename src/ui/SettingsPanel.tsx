@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as ads from '../ads';
 import { cash, short } from '../game/format.ts';
-import { cloutMult, newGame, prefsOf, stageNow, type Prefs } from '../game/logic.ts';
+import { cloutMult, FINISHED_TAPS, newGame, prefsOf, stageNow, type Prefs } from '../game/logic.ts';
 import { act, feedback, save, setPref, useGame } from '../store';
 import { Box, Btn, C, T } from './kit';
 import { NameInput } from './Overlay';
@@ -18,13 +18,14 @@ const Row = ({ k, v }: { k: string; v: string }) => (
 );
 
 function Stats() {
-  const v = useGame((s) => ({ earned: cash(s.runEarned), taps: short(s.taps), exposures: String(s.exposures), clout: `+${Math.round((cloutMult(s.clout) - 1) * 100)}%` }));
+  const v = useGame((s) => ({ earned: cash(s.runEarned), taps: short(s.taps), exposures: String(s.exposures), clout: `+${Math.round((cloutMult(s.clout) - 1) * 100)}%`, finished: s.finished }));
   return (
     <Box style={{ gap: 6 }}>
       <Row k="Earned this life" v={v.earned} />
       <Row k="Taps" v={v.taps} />
       <Row k="Times exposed" v={v.exposures} />
       <Row k="Clout bonus" v={v.clout} />
+      {v.finished && <Row k="Finished the game" v={`Taps x${short(FINISHED_TAPS)}`} />}
     </Box>
   );
 }

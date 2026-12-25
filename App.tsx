@@ -6,13 +6,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HUSTLES, ITEMS, STAGES } from './src/game/data.ts';
-import { buyHouse, buyItem, buyLevels, buyTool, cloutGain, CLOUT_BONUS, getExposed, stageNow, type GameState } from './src/game/logic.ts';
+import { buyHouse, buyItem, buyLevels, buyTool, cloutGain, CLOUT_BONUS, getExposed, isComplete, stageNow, type GameState } from './src/game/logic.ts';
 import { act, feedback, clearAway, getState, run, save, start, useAway, useGame, useReady } from './src/store';
 import { HustlesPanel } from './src/ui/HustlesPanel';
 import { C, Icon, T } from './src/ui/kit';
 import { LifestylePanel } from './src/ui/LifestylePanel';
 import { OfferIcon, OfferSheets, useOffers } from './src/ui/Offers';
 import { AwaySheet, ExposeSheet, MoveSheet } from './src/ui/Overlay';
+import { PortraitButton, PortraitSheet } from './src/ui/Portrait';
 import { Scene } from './src/ui/Scene';
 import { SettingsPanel } from './src/ui/SettingsPanel';
 import { TopBar } from './src/ui/TopBar';
@@ -37,9 +38,10 @@ function Game() {
   const look: Record<Tab, [string, string]> = { settings: ['settings', 'Settings'], lifestyle: [stage.thingsIcon, stage.things], hustles: [stage.hustlesIcon, stage.hustles] };
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab | null>(null);
-  const [sheet, setSheet] = useState<'move' | 'expose' | null>(null);
+  const [sheet, setSheet] = useState<'move' | 'expose' | 'portrait' | null>(null);
   const offers = useOffers();
   const askMove = useCallback(() => setSheet('move'), []);
+  const askPortrait = useCallback(() => setSheet('portrait'), []);
   const askExpose = useCallback(() => setSheet('expose'), []);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg, paddingTop: insets.top }}>
@@ -47,6 +49,7 @@ function Game() {
       <View style={{ flex: tab ? 5 : 1, minHeight: 0 }}>
         <Scene />
         <OfferIcon offers={offers} />
+        <PortraitButton onOpen={askPortrait} />
       </View>
       {tab && (
         <View style={{ flex: 8, minHeight: 0, backgroundColor: C.bg, borderTopWidth: 4, borderColor: C.ink }}>
@@ -67,8 +70,9 @@ function Game() {
         ))}
       </View>
       {sheet === 'move' && <MoveSheet house={house} onClose={() => { setSheet(null); setTab(null); }} />}
+      {sheet === 'portrait' && <PortraitSheet onClose={() => setSheet(null)} />}
       {sheet === 'expose' && (
-        <ExposeSheet gain={Math.round(cloutGain(getState()) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
+        <ExposeSheet stage={stageNow(getState())} finished={isComplete(getState())} gain={Math.round(cloutGain(getState()) * CLOUT_BONUS * 100)} onCancel={() => setSheet(null)}
           onConfirm={() => { act((g) => getExposed(g, Date.now())); save(); feedback('exposed'); setSheet(null); setTab(null); }} />
       )}
       <OfferSheets offers={offers} />

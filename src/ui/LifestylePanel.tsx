@@ -3,7 +3,7 @@ import { Image, ScrollView, View } from 'react-native';
 import { ART, type ArtName } from '../art';
 import { HOUSES, ITEMS, STAGES, stageOf, KIND_LABEL, type Item, type ItemKind } from '../game/data.ts';
 import { cash, short } from '../game/format.ts';
-import { buyHouse, buyItem, canExpose, cloutGain, CLOUT_BONUS, larpPower, nextHouse, placeName, stageNow } from '../game/logic.ts';
+import { buyHouse, buyItem, canExpose, cloutGain, CLOUT_BONUS, FINISHED_TAPS, homeProgress, isComplete, larpPower, nextHouse, placeName, reachedIsland, stageNow } from '../game/logic.ts';
 import { act, feedback, useGame } from '../store';
 import { Bar, Box, Btn, C, Icon, T } from './kit';
 
@@ -39,21 +39,30 @@ const NextHome = memo(function NextHome({ onMove }: { onMove: () => void }) {
 });
 
 const Expose = memo(function Expose({ onExpose }: { onExpose: () => void }) {
-  const { gain, last, owned } = useGame((s) => ({ gain: canExpose(s) ? Math.round(cloutGain(s) * CLOUT_BONUS * 100) : 0, last: !nextHouse(s), owned: s.items.length }));
-  if (!last) return null;
-  if (!gain) {
+  const { gain, open, reached, done, owned, home } = useGame((s) => ({
+    gain: Math.round(cloutGain(s) * CLOUT_BONUS * 100), open: canExpose(s), reached: reachedIsland(s), done: isComplete(s), owned: s.items.length, home: homeProgress(s).owned,
+  }));
+  if (!reached) return null;
+  if (!open) {
+    const { of } = homeProgress({ items: [] });
     return (
       <Box style={{ gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="lock" size={22} /><T size={18}>The final larp</T></View>
-        <T size={14} color={C.dim}>{`Own every single thing to finish the game: ${owned}/${ITEMS.length}`}</T>
-        <Bar value={owned / ITEMS.length} color={C.larp} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icon name="lock" size={22} /><T size={18}>Get exposed</T></View>
+        <T size={14} color={C.dim}>{`Own everything up to the Private Island first: ${home}/${of}`}</T>
+        <Bar value={home / of} color={C.larp} />
       </Box>
     );
   }
   return (
     <Box style={{ gap: 8, backgroundColor: '#4a1f33' }}>
       <T size={18} color="#ffb3c4">Get exposed</T>
-      <T size={14}>{`Somebody found your grandma's address. Lose everything and go back to the basement, but keep +${gain}% income and tap cash forever. Earn more first for a bigger scandal.`}</T>
+      <T size={14}>{`Lose everything and go back to the basement, but keep +${gain}% income and tap cash forever.${done ? '' : ' The further you go first, the bigger the scandal.'}`}</T>
+      {done ? <T size={16} color={C.gold}>{`You finished the game: taps pay x${short(FINISHED_TAPS)} forever too.`}</T> : (
+        <View style={{ gap: 3 }}>
+          <T size={13} color={C.gold}>{`Own every place and thing for taps x${short(FINISHED_TAPS)}: ${owned}/${ITEMS.length}`}</T>
+          <Bar value={owned / ITEMS.length} color={C.gold} />
+        </View>
+      )}
       <Btn tone="bad" label="Post the apology video" onPress={onExpose} />
     </Box>
   );
