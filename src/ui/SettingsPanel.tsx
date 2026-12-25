@@ -1,17 +1,15 @@
 import { memo, useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as ads from '../ads';
-import { HOUSES } from '../game/data.ts';
 import { cash, short } from '../game/format.ts';
-import { cloutMult, newGame, nextHouse, prefsOf, stageNow, type GameState, type Prefs } from '../game/logic.ts';
+import { cloutMult, newGame, prefsOf, stageNow, type Prefs } from '../game/logic.ts';
 import { act, feedback, save, setPref, useGame } from '../store';
 import { Box, Btn, C, T } from './kit';
 import { NameInput } from './Overlay';
 
 /** Only `npm run build:web` turns this on; store builds never show it. */
 const TEST_TOOLS = process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
-/** Grows with the game, so a few taps always reach the next place. */
-const testCash = (g: GameState) => Math.max(1e34, 10 * (nextHouse(g) ?? HOUSES[g.house]).cost);
+const TEST_CASH = 1e43;
 
 const PREFS: [keyof Prefs, string][] = [['music', 'Music'], ['sound', 'Sound effects'], ...(Platform.OS === 'web' ? [] : [['haptics', 'Vibration'] as [keyof Prefs, string]])];
 
@@ -34,7 +32,6 @@ function Stats() {
 export const SettingsPanel = memo(function SettingsPanel() {
   const s = useGame(prefsOf);
   const city = useGame((g) => stageNow(g) > 0);
-  const extra = useGame(testCash);
   const [sure, setSure] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   useEffect(() => { ads.needsPrivacyButton().then(setPrivacy); }, []);
@@ -55,7 +52,7 @@ export const SettingsPanel = memo(function SettingsPanel() {
       {TEST_TOOLS && (
         <Box style={{ gap: 8 }}>
           <T color={C.gold}>Testing only. This button is not in the real app.</T>
-          <Btn label={`Add ${cash(extra)}`} onPress={() => { act((g) => ({ ...g, money: g.money + extra })); save(); feedback('buy'); }} />
+          <Btn label={`Add ${cash(TEST_CASH)}`} onPress={() => { act((g) => ({ ...g, money: g.money + TEST_CASH })); save(); feedback('buy'); }} />
         </Box>
       )}
       <Stats />
