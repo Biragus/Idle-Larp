@@ -46,7 +46,7 @@ export const HUSTLES: Hustle[] = [
     tools: [
       { name: 'Creatine', blurb: 'Mostly water. You tell everyone anyway.' },
       { name: 'MyFatnessPal', blurb: 'Logging grandma\'s lasagna as "chicken".' },
-      { name: 'Oopsie Band', blurb: 'Recovery score: 4%. Posted regardless.' },
+      { name: 'Whoopsie Band', blurb: 'Recovery score: 4%. Posted regardless.' },
       { name: 'Online Coach', blurb: 'He is also larping.' },
     ],
   },
@@ -54,7 +54,7 @@ export const HUSTLES: Hustle[] = [
     id: 'drop', name: 'Dropshipping', blurb: 'Posture correctors. 41 day shipping.',
     cost: 130, rate: 2, lp: 2,
     tools: [
-      { name: 'Shoplify Store', blurb: 'Free theme. "Only 2 left!" on everything.' },
+      { name: 'Storify Store', blurb: 'Free theme. "Only 2 left!" on everything.' },
       { name: 'Beta Ads', blurb: 'Burning cash to find a winning product.' },
       { name: 'Virtual Assistant', blurb: 'Answers "where is my order" all day.' },
       { name: 'Clod Connector', blurb: 'Runs the store while you film the store.' },
@@ -105,7 +105,7 @@ export const HUSTLES: Hustle[] = [
     cost: 24e6, rate: 17500, lp: 32,
     tools: [
       { name: 'Zapathy', blurb: 'If this, then invoice.' },
-      { name: 'm8m8', blurb: 'Screenshot the spaghetti for SmirkedIn.' },
+      { name: 'sk8n', blurb: 'Screenshot the spaghetti for SmirkedIn.' },
       { name: 'Clod API', blurb: 'The part that actually works.' },
       { name: 'Voice Receptionist', blurb: 'Books more plumbers than a plumber.' },
     ],
@@ -127,14 +127,14 @@ export const HUSTLES: Hustle[] = [
       { name: 'Vercrawl', blurb: 'Deployed. Broken, but deployed.' },
       { name: 'Soupabase', blurb: 'You turned the row security on. Probably.' },
       { name: 'Tripe', blurb: 'Posting the test-mode dashboard.' },
-      { name: 'Clod Code', blurb: 'Fixes it while you post about it.' },
+      { name: 'Clod Code', blurb: 'Fixes it while you tweet about it.' },
     ],
   },
   {
     id: 'mastermind', name: 'Inner Circle', blurb: 'Pay to be near people who paid.',
     cost: 48e9, rate: 4e6, lp: 130,
     tools: [
-      { name: 'Drool Community', blurb: 'Level 9 member. Of your own group.' },
+      { name: 'School Community', blurb: 'Level 9 member. Of your own group.' },
       { name: 'Podcast Studio', blurb: 'Two chairs, two mics, zero guests.' },
       { name: 'Clip Army', blurb: 'Four hundred accounts posting your jaw.' },
       { name: 'Dubai Retreat', blurb: 'Three days of whiteboards by a pool.' },
@@ -338,7 +338,7 @@ export const HUSTLES: Hustle[] = [
     cost: 7.6e34, rate: 3.8e27, lp: 1.1e6,
     tools: [
       { name: 'Knighthood Checkout', blurb: 'Three easy payments.' },
-      { name: 'Crown With Goldtooth', blurb: 'It pairs with the throne.' },
+      { name: 'Crown With Bluetooth', blurb: 'It pairs with the throne.' },
       { name: 'Royal Podcast', blurb: 'The queen is the producer.' },
       { name: 'Dukes of Hazard Insurance', blurb: 'They sell both.' },
     ],
@@ -508,7 +508,7 @@ export const HUSTLES: Hustle[] = [
     ],
   },
   {
-    id: 'g_aiaa', stage: 4, name: 'Cyborg Civilisations', blurb: 'They built a temple. It is a data centre.',
+    id: 'g_aiaa', stage: 4, name: 'Android Civilisations', blurb: 'They built a temple. It is a data centre.',
     cost: 1.1e56, rate: 4.2e46, lp: 1.4e9,
     tools: [
       { name: 'Planet-Sized Prompt', blurb: 'It begins with "please".' },
@@ -522,7 +522,7 @@ export const HUSTLES: Hustle[] = [
     cost: 1.2e57, rate: 3e47, lp: 2.1e9,
     tools: [
       { name: 'Telepathic Modules', blurb: 'You just think at them.' },
-      { name: 'Seminar on Mars', blurb: 'Bring your own air.' },
+      { name: 'Masterclass on Mars', blurb: 'Bring your own air.' },
       { name: 'Abduct-a-Friend Discount', blurb: 'Twenty percent off, both ways.' },
       { name: 'Diploma in Binary', blurb: 'It says 1.' },
     ],
