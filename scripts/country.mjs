@@ -155,10 +155,11 @@ export const things = (face) => ({
     for (const [x, y] of at) for (const s of [-1, 1]) for (const [d, h] of [[11, 3], [14, 5]]) for (let k = -h; k <= h; k++) p.set(x + s * (d + (Math.abs(k) > h - 2 ? -1 : 0)), y - 26 + k, '#ffffffcc');
     return p;
   },
-  train() { // a clear line of its own, coast to coast
+  train(part) { // a clear line of its own, coast to coast
     const p = scene();
-    p.rect(27, 246, 234, 3, '#d8dde8').rect(27, 248, 234, 1, '#8a94a8');
-    for (let x = 34; x < 258; x += 16) p.rect(x, 249, 3, 5, '#aab2c4').rect(x + 2, 249, 1, 5, '#7d879c');
+    if (part !== 2) p.rect(27, 246, 234, 3, '#d8dde8').rect(27, 248, 234, 1, '#8a94a8');
+    if (part !== 2) for (let x = 34; x < 258; x += 16) p.rect(x, 249, 3, 5, '#aab2c4').rect(x + 2, 249, 1, 5, '#7d879c');
+    if (part === 1) return p.outline(OUT);
     p.rect(92, 236, 112, 10, '#ffffff').poly([[92, 236], [76, 245], [92, 245]], '#ffffff').poly([[204, 236], [220, 245], [204, 245]], '#ffffff').rect(80, 243, 136, 2, '#ff6fae').poly([[91, 238], [85, 241], [91, 241]], '#22405a').poly([[205, 238], [211, 241], [205, 241]], '#22405a');
     for (let x = 96; x < 200; x += 7) p.rect(x, 238, 4, 3, '#22405a').rect(x, 238, 1, 1, '#8fd0f0');
     for (const x of [129, 166]) p.rect(x, 236, 1, 10, '#aab2c4');
@@ -231,16 +232,19 @@ export const things = (face) => ({
     for (const [x, y] of [[110, 168], [118, 171], [168, 171], [176, 167], [184, 170]]) pine(p, x, y);
     return p;
   },
-  launchpad() {
-    const p = scene();
+  launchpad(part) {
+    const p = scene(), smoke = () => p.oval(214, 160, 4, 2, '#ffffffcc').oval(242, 160, 4, 2, '#ffffffcc');
+    if (part !== 2) {
     p.poly([[206, 170], [212, 162], [252, 162], [258, 170]], '#8a94a8').rect(206, 169, 52, 3, '#66708a').rect(212, 162, 40, 1, '#c4d2e6'); for (let x = 208; x < 256; x += 8) p.rect(x, 170, 4, 1, '#ffd84a');
     for (let y = 112; y < 162; y++) p.set(243, y, '#e8505f').set(249, y, '#e8505f').set(243 + ((y * 1) % 7), y, '#c23848'); p.rect(242, 110, 9, 2, '#e8505f').rect(246, 104, 1, 6, '#e8505f');
     for (const y of [122, 140]) p.rect(234, y, 9, 2, '#d8dde8');
+    }
+    if (part === 1) { p.outline(OUT); return smoke(); }
     p.rect(222, 116, 12, 40, '#ffffff').rect(230, 116, 4, 40, '#c9cfdb').rect(222, 134, 12, 2, '#ff6fae').rect(222, 150, 12, 2, '#ff6fae');
     for (let j = 0; j < 16; j++) { const r = Math.round(Math.sqrt(j / 16) * 6); p.rect(228 - r, 100 + j, r * 2, 1, '#ff6fae').rect(228, 100 + j, r, 1, '#d9508e'); }
     p.poly([[222, 142], [215, 157], [222, 157]], '#ff6fae').poly([[233, 142], [240, 157], [233, 157]], '#d9508e').oval(227.5, 124, 3, 3, '#26405a').oval(227.5, 124, 2, 2, '#5fd0ff').rect(224, 156, 8, 4, '#6d6880');
     p.outline(OUT);
-    return p.oval(214, 160, 4, 2, '#ffffffcc').oval(242, 160, 4, 2, '#ffffffcc');
+    return part ? p : smoke();
   },
 });
 

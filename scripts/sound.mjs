@@ -114,3 +114,26 @@ const secs = (s) => new Float64Array(Math.round(s * SR));
 { // sad trombone
   const b = secs(1.7); [62, 61, 60].forEach((m, i) => note(b, i * 0.3, 0.28, hz(m), { wave: 'pulse', decay: 0.8, vol: 0.3 })); note(b, 0.9, 0.78, hz(59), { wave: 'pulse', decay: 1.2, vol: 0.3, vib: 0.03, slide: -1 }); soften(b, 2200); write('exposed', b, 0.5);
 }
+
+// ---------------------------------------------------------------- tapping his things
+{ // car pulling away
+  const b = secs(0.9); note(b, 0, 0.3, 62, { wave: 'pulse', vol: 0.35, decay: 0.5, slide: 9 }); note(b, 0.28, 0.6, 78, { wave: 'pulse', vol: 0.35, decay: 2.2, slide: 14 }); noise(b, 0.25, 0.5, { vol: 0.12, decay: 5 }); soften(b, 1600); write('vroom', b, 0.45);
+}
+{ // something flying past
+  const b = secs(0.8), n = b.length; let y = 0; for (let i = 0; i < n; i++) { const k = i / n, a = 0.03 + 0.25 * Math.sin(Math.PI * k) ** 2; y += a * (rnd() - y); b[i] = y * Math.sin(Math.PI * k) ** 1.5; } write('whoosh', b, 0.42);
+}
+{ // explosion
+  const b = secs(1.1); noise(b, 0, 1.05, { vol: 0.9, decay: 5 }); soften(b, 700); note(b, 0, 0.7, 95, { wave: 'tri', vol: 0.35, decay: 4, slide: -18 }); write('boom', b, 0.55);
+}
+{ // sparkle
+  const b = secs(0.8); [84, 88, 91, 96, 100].forEach((m, i) => note(b, i * 0.07, 0.4, hz(m), { wave: 'tri', vol: 0.25, decay: 5 })); write('twinkle', b, 0.36);
+}
+{ // lion, roughly
+  const b = secs(0.9); note(b, 0, 0.85, 105, { wave: 'pulse', vol: 0.4, decay: 1.6, slide: -9, vib: 0.18, attack: 0.08 }); noise(b, 0.04, 0.75, { vol: 0.25, decay: 3 }); soften(b, 1300); write('roar', b, 0.5);
+}
+{ // spring
+  const b = secs(0.5); note(b, 0, 0.45, 210, { wave: 'tri', vol: 0.5, decay: 3, slide: 12, vib: 0.09 }); write('boing', b, 0.42);
+}
+{ // camera
+  const b = secs(0.2); noise(b, 0, 0.03, { vol: 0.6, decay: 5, high: true }); noise(b, 0.09, 0.05, { vol: 0.5, decay: 5, high: true }); write('snap', b, 0.36);
+}

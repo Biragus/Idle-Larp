@@ -100,10 +100,10 @@ export function things(face) {
     dice: () => at(old.dice(), 1.5, 42, 166),
     boxcat: () => at(old.boxcat(), 1.5, UX, 370),
     crown: () => at(old.crown(), 1.5, UX, 190),
-    snowglobe() {
+    snowglobe(part) {
       const p = scene();
-      p.poly([[98, 302], [190, 302], [200, 328], [88, 328]], '#8a4a3a').rect(87, 324, 115, 6, '#6a3428').rect(94, 300, 100, 3, GOLD.a).rect(94, 300, 100, 1, GOLD.h).rect(120, 309, 48, 11, GOLD.a).rect(120, 319, 48, 1, GOLD.d).rect(120, 309, 48, 1, GOLD.h).rect(127, 314, 34, 1, '#7a5a1a').outline(OUT);
-      for (let i = 0; i < 100; i++) { const x = UX - 56 + ((i * 31) % 113), y = UY - 56 + ((i * 17 + i * i) % 108); if (Math.hypot(x - UX, y - UY) < R - 7) p.rect(x, y, i % 3 ? 1 : 2, i % 3 ? 1 : 2, '#ffffff'); }
+      if (part !== 2) p.poly([[98, 302], [190, 302], [200, 328], [88, 328]], '#8a4a3a').rect(87, 324, 115, 6, '#6a3428').rect(94, 300, 100, 3, GOLD.a).rect(94, 300, 100, 1, GOLD.h).rect(120, 309, 48, 11, GOLD.a).rect(120, 319, 48, 1, GOLD.d).rect(120, 309, 48, 1, GOLD.h).rect(127, 314, 34, 1, '#7a5a1a').outline(OUT);
+      if (part !== 1) for (let i = 0; i < 100; i++) { const x = UX - 56 + ((i * 31) % 113), y = UY - 56 + ((i * 17 + i * i) % 108); if (Math.hypot(x - UX, y - UY) < R - 7) p.rect(x, y, i % 3 ? 1 : 2, i % 3 ? 1 : 2, '#ffffff'); }
       return p;
     },
     halo() {

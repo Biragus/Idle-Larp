@@ -68,6 +68,9 @@ export function feedback(kind: Sfx) {
   p.catch(() => {});
 }
 
+/** Sound only, for things that react to a tap. */
+export function chime(kind: Sfx) { if (state.sound) play(kind); }
+
 export function save() {
   if (!ready) return;
   state = { ...state, lastSeen: Date.now() };

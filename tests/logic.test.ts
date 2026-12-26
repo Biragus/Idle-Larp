@@ -6,6 +6,7 @@ import { cash, duration, short } from '../src/game/format.ts';
 import { album, FIRST_LOOK, LOOKS } from '../src/game/looks.ts';
 import * as L from '../src/game/logic.ts';
 import * as O from '../src/game/offers.ts';
+import { REACTIONS } from '../src/ui/reactions.ts';
 
 const fresh = (over: Partial<L.GameState> = {}) => ({ ...L.newGame(0), ...over });
 const gym = HUSTLES[0];
@@ -245,4 +246,16 @@ test('no real brand is named in anything the player reads', () => {
     const src = readFileSync(new URL(`../src/${f}${f.includes('.') ? '' : '.ts'}`, import.meta.url), 'utf8');
     assert.deepEqual((src.match(/'[^'\n]* [^'\n]*'/g) ?? []).filter((w) => real.test(w)), [], f);
   }
+});
+
+test('things that react to a tap', () => {
+  for (const [id, r] of Object.entries(REACTIONS)) {
+    assert.ok(ITEMS.some((i) => i.id === id), `${id} is not an item`);
+    for (const p of r.parts) for (const keys of [p.x, p.y, p.turn, p.size, p.wide, p.tall, p.fade]) {
+      if (!keys) continue;
+      assert.equal(keys[0][0], 0, id); assert.equal(keys.at(-1)![0], 1, id);
+      keys.forEach(([t], i) => assert.ok(!i || t > keys[i - 1][0], `${id}: moments out of order`));
+    }
+  }
+  for (let stage = 0; stage < STAGES.length; stage++) assert.ok(ITEMS.filter((i) => stageOf(HOUSES[i.house]) === stage && REACTIONS[i.id]).length >= 7, `stage ${stage} needs more`);
 });

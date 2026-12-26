@@ -70,10 +70,11 @@ export function things(face) {
       return p.oval(x0, y0, 10, 10, '#ffb35c').oval(x0, y0, 9, 9, '#ffd84a').oval(x0, y0, 6, 6, '#ffffff');
     },
     starlogo() { const p = at(old.starlogo(), 1.5, 154, 134, '#2c7a4a'); return p; },
-    wormhole() {
+    wormhole(part) {
       const p = scene(), x0 = 236, y0 = 340;
-      for (let y = y0 - 22; y <= y0 + 22; y++) for (let x = x0 - 20; x <= x0 + 20; x++) { const dx = x - x0, dy = (y - y0) * 0.9, r = Math.hypot(dx, dy); if (r > 19) continue; const k = Math.sin(Math.atan2(dy, dx) * 2 + r * 0.55); p.set(x, y, r < 3.5 ? '#ffffff' : k > 0.45 ? '#7fe8e0' : k > 0 ? '#5fa8e8' : k > -0.5 ? '#5b6bd8' : '#3a2a80'); }
+      if (part !== 1) for (let y = y0 - 22; y <= y0 + 22; y++) for (let x = x0 - 20; x <= x0 + 20; x++) { const dx = x - x0, dy = (y - y0) * 0.9, r = Math.hypot(dx, dy); if (r > 19) continue; const k = Math.sin(Math.atan2(dy, dx) * 2 + r * 0.55); p.set(x, y, r < 3.5 ? '#ffffff' : k > 0.45 ? '#7fe8e0' : k > 0 ? '#5fa8e8' : k > -0.5 ? '#5b6bd8' : '#3a2a80'); }
       p.outline('#c79bff').outline('#8a5fd0');
+      if (part === 2) return p;
       return p.rect(210, 363, 52, 5, '#8a94a8').rect(210, 363, 52, 1, '#d8dde8').rect(214, 368, 6, 2, '#5a6478').rect(252, 368, 6, 2, '#5a6478');
     },
     ufos: () => at(old.ufos(), 1.5, 98, 368),

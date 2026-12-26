@@ -4,8 +4,10 @@ import { ART, BOX, SCENE_H, SCENE_W, type ArtName } from '../art';
 import { HOUSES, HUSTLES, ITEMS, STAGES, stageOf, type Stage } from '../game/data.ts';
 import { cash } from '../game/format.ts';
 import { bodyStage, income, levelOf, placeName, stageNow, tap, tapValue, type GameState } from '../game/logic.ts';
-import { act, feedback, getState, useGame } from '../store';
+import { act, chime, feedback, getState, useGame } from '../store';
 import { C, FONT, T } from './kit';
+import { Live, lives } from './Live';
+import { REACTIONS, type Reaction } from './reactions';
 
 /** Every stage after Home has a background this wide (20 extra on each side), and keeps what matters inside the middle SAFE_W. */
 const WIDE = SCENE_W + 40, SAFE_W = 130;
@@ -149,23 +151,42 @@ const Sprite = memo(function Sprite({ name, scale, on }: { name: ArtName; scale:
   return <Image source={ART[name]} fadeDuration={0} style={{ position: 'absolute', left: x * scale, top: y * scale, width: w * scale, height: h * scale, opacity: on ? 1 : 0 }} />;
 });
 
+const reactionOf = (name: ArtName): Reaction | undefined => (name.startsWith('item_') ? REACTIONS[name.slice(5)] : undefined);
+
+/** Sets off the thing at this spot of the scene, if there is one. Where two overlap, the smaller wins. */
+function poke(x: number, y: number): { reaction: Reaction; top: [number, number] } | null {
+  let best: { name: ArtName; area: number; top: [number, number] } | null = null;
+  for (const name of lives.keys()) {
+    for (const [bx, by, w, h] of reactionOf(name)!.hit ?? [BOX[name]!]) {
+      if (x < bx - 2 || x > bx + w + 2 || y < by - 2 || y > by + h + 2) continue;
+      if (!best || w * h < best.area) best = { name, area: w * h, top: [bx + w / 2, by] };
+    }
+  }
+  return best && lives.get(best.name)!() ? { reaction: reactionOf(best.name)!, top: best.top } : null;
+}
+
 const Room = memo(function Room({ scale, frame }: { scale: number; frame: 0 | 1 }) {
   const [a, b] = useGame((s) => `${layers(s, 0)}|${layers(s, 1)}`).split('|').map((l) => l.split(',') as ArtName[]);
   // Both typing frames stay mounted so swapping never flashes.
-  return a.map((name, i) => (b[i] === name
-    ? <Sprite key={name} name={name} scale={scale} on />
+  return a.map((name, i) => (reactionOf(name)
+    ? <Live key={name} name={name} scale={scale} reaction={reactionOf(name)!} />
+    : b[i] === name ? <Sprite key={name} name={name} scale={scale} on />
     : [<Sprite key={name} name={name} scale={scale} on={frame === 0} />, <Sprite key={b[i]} name={b[i]} scale={scale} on={frame === 1} />]));
 });
 
 // ---------------------------------------------------------------- "+$1" popups
 
 const POP_MS = 750;
+const SAY_MS = 1700;
 const MAX_POPS = 10;
-type Pop = { id: number; x: number; y: number; text: string };
-type PopsRef = { add: (x: number, y: number, text: string) => void };
+/** `say` is a line from one of his things: smaller, slower, on a dark tag. */
+type Pop = { id: number; x: number; y: number; text: string; say?: boolean };
+type PopsRef = { add: (x: number, y: number, text: string, say?: boolean) => void };
 
 const st = StyleSheet.create({
   pop: { position: 'absolute', width: 160, textAlign: 'center', pointerEvents: 'none', fontFamily: FONT, fontSize: 32, color: C.money, textShadowColor: C.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0.1 },
+  say: { position: 'absolute', width: 240, alignItems: 'center', pointerEvents: 'none' },
+  sayText: { fontFamily: FONT, fontSize: 19, color: C.text, backgroundColor: C.ink, paddingHorizontal: 8, paddingVertical: 3 },
   // Browsers animate this without touching JavaScript; native uses the native driver below.
   webPop: {
     animationDuration: `${POP_MS}ms`, animationTimingFunction: 'ease-out', animationFillMode: 'forwards',
@@ -174,14 +195,15 @@ const st = StyleSheet.create({
 });
 
 const Popup = memo(function Popup({ pop }: { pop: Pop }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useRef(new Animated.Value(0)).current, ms = pop.say ? SAY_MS : POP_MS;
   useEffect(() => {
-    if (!WEB) Animated.timing(v, { toValue: 1, duration: POP_MS, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+    if (!WEB) Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, []);
-  const motion = WEB ? st.webPop : {
+  const motion = WEB ? [st.webPop, pop.say && { animationDuration: `${SAY_MS}ms` } as object] : {
     opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [1, 1, 0] }),
     transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -70] }) }],
   };
+  if (pop.say) return <Animated.View style={[st.say, { left: pop.x - 120, top: pop.y - 30 }, motion]}><Text allowFontScaling={false} style={st.sayText}>{pop.text}</Text></Animated.View>;
   return <Animated.Text style={[st.pop, { left: pop.x - 80, top: pop.y - 40 }, motion]}>{pop.text}</Animated.Text>;
 });
 
@@ -190,10 +212,11 @@ function Pops({ ref }: { ref: Ref<PopsRef> }) {
   const [pops, setPops] = useState<Pop[]>([]);
   const id = useRef(0);
   useImperativeHandle(ref, () => ({
-    add(x, y, text) {
-      const pop = { id: id.current++, x, y, text };
-      setPops((p) => [...p.slice(1 - MAX_POPS), pop]);
-      setTimeout(() => setPops((p) => p.filter((q) => q !== pop)), POP_MS);
+    add(x, y, text, say) {
+      const pop = { id: id.current++, x, y, text, say };
+      // one line at a time, so they never talk over each other
+      setPops((p) => [...(say ? p.filter((q) => !q.say) : p).slice(1 - MAX_POPS), pop]);
+      setTimeout(() => setPops((p) => p.filter((q) => q !== pop)), say ? SAY_MS : POP_MS);
     },
   }), []);
   return pops.map((p) => <Popup key={p.id} pop={p} />);
@@ -218,12 +241,23 @@ export const Scene = memo(function Scene() {
   const { scale, row } = fit(box.w, box.h, stage);
   const w = SCENE_W * scale, h = SCENE_H * scale;
 
+  const view = useRef({ scale, left: 0, top: 0, w: 0 });
+  view.current = { scale, left: (box.w - w) / 2, top: -row * scale, w: box.w };
+
   const grind = useCallback((x: number, y: number) => {
     const text = '+' + cash(tapValue(getState()));
     act(tap);
     feedback('tap');
     setFrame((f) => (f ? 0 : 1));
     pops.current?.add(x, y, text);
+    const { scale, left, top, w } = view.current, hit = poke((x - left) / scale, (y - top) / scale);
+    if (!hit) return;
+    chime(hit.reaction.sfx);
+    const { say } = hit.reaction;
+    if (!say) return;
+    // keep it on screen, and near the top clear of the buttons in the corners
+    const above = Math.max(70, top + hit.top[1] * scale), edge = Math.min(w / 2, above < 160 ? 170 : 110);
+    pops.current?.add(Math.max(edge, Math.min(w - edge, left + hit.top[0] * scale)), above, say[Math.floor(Math.random() * say.length)], true);
   }, []);
   const grindCentre = () => grind(box.w / 2, box.h / 2);
 

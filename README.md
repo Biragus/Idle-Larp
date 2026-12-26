@@ -20,6 +20,7 @@ npm run build:web  # dist/idle-larp.html, one playable file
 - `src/ads/`: AdMob rewarded videos. Web and Expo Go show a stand-in.
 - `src/store.ts`: clock, autosave, offline earnings.
 - `src/ui/`: screens. `Scene.tsx` stacks the sprites.
+- `src/ui/reactions.ts`: what his things do when you tap them. `scripts/moves.mjs` draws the extra pieces.
 - `scripts/art.mjs`: the art, drawn in code.
 
 Code shrinking is turned off for Android release builds (`expo-build-properties` in `app.json`). With it on, it strips `WorkDatabase_Impl`, which the AdMob library needs, and the app crashes before it opens.

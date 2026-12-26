@@ -7,6 +7,7 @@ import * as downtown from './downtown.mjs';
 import { Fine, smooth } from './fine.mjs';
 import * as galaxy from './galaxy.mjs';
 import { finish } from './home.mjs';
+import { moves } from './moves.mjs';
 import * as planet from './planet.mjs';
 import { mini, portraits } from './portraits.mjs';
 import { Px } from './px.mjs';
@@ -520,6 +521,16 @@ for (const id of ['universe', 'edge', 'outside']) save(`thumb_${id}`, universe.t
   save(`icon_g_${k}`, cosmos.federationIcon(i), 8); save(`icon_u_${k}`, cosmos.realityIcon(i), 8);
 });
 for (const [k, p] of Object.entries(cosmos.icons(face))) save(`icon_${k}`, p, 8);
+
+// the moving pieces of things that react to a tap
+const home = (id) => fine(() => finish('thing', id, items[id]())).f;
+const emptyPhoto = (id) => {
+  const [x, sky] = { lambo: [73, '#8fd3e6'], jet: [104, '#f5b36b'] }[id], p = fine(() => photo(x, 48, sky, () => {})).f, full = home(id);
+  // the frame and the road markings come from the finished picture
+  for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const c = full.get(i, j); if (c && (c === '#d8d2dc' || i < x * 2 + 4 || i >= x * 2 + 50 || j < 100 || j >= 132)) p.set(i, j, c); }
+  return p;
+};
+for (const [k, p] of Object.entries(moves({ face, home, photo: emptyPhoto }))) save(`fx_${k}`, p);
 
 // how he looks at every place
 const basement = rooms.find((r) => r.name === 'basement');

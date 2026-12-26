@@ -89,10 +89,12 @@ export function things(face) {
       for (let y = 200; y < 290; y++) for (let x = 0; x < W; x++) { const k = Math.hypot((x - PX) / 120, (y - PY - 10) / 27); if (k <= 1 && k > 0.83 && !(y < PY + 10 && inPlanet(x, y))) p.set(x, y, cols[Math.min(5, Math.floor(((1 - k) / 0.17) * 6))]); }
       return p.outline('#8a6224');
     },
-    elevator() {
+    elevator(part) {
       const p = scene();
-      p.rect(141, 0, 1, 152, '#d8dde8').rect(147, 0, 1, 152, '#aab2c4'); for (let y = 2; y < 152; y += 6) p.line(142, y, 146, y + 5, '#8a94a8').rect(142, y, 5, 1, '#8a94a8');
-      p.rect(136, 78, 17, 20, '#ff6fae').rect(136, 78, 17, 2, '#ffc0de').rect(150, 80, 3, 18, '#d9508e').rect(139, 83, 5, 8, '#5fd0ff').rect(145, 83, 5, 8, '#5fd0ff').rect(139, 83, 5, 2, '#c4f0ff').rect(145, 83, 5, 2, '#c4f0ff').rect(142, 74, 5, 4, '#6d6880').rect(134, 148, 21, 6, '#eef2f8').rect(134, 152, 21, 2, '#aab2c4');
+      if (part !== 2) p.rect(141, 0, 1, 152, '#d8dde8').rect(147, 0, 1, 152, '#aab2c4'); if (part !== 2) for (let y = 2; y < 152; y += 6) p.line(142, y, 146, y + 5, '#8a94a8').rect(142, y, 5, 1, '#8a94a8');
+      if (part !== 2) p.rect(134, 148, 21, 6, '#eef2f8').rect(134, 152, 21, 2, '#aab2c4');
+      if (part === 1) return p.outline(OUT);
+      p.rect(136, 78, 17, 20, '#ff6fae').rect(136, 78, 17, 2, '#ffc0de').rect(150, 80, 3, 18, '#d9508e').rect(139, 83, 5, 8, '#5fd0ff').rect(145, 83, 5, 8, '#5fd0ff').rect(139, 83, 5, 2, '#c4f0ff').rect(145, 83, 5, 2, '#c4f0ff').rect(142, 74, 5, 4, '#6d6880');
       return p.outline(OUT);
     },
     planetshades() {

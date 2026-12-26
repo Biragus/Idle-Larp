@@ -73,21 +73,25 @@ export function things(face) {
     },
     screen: () => at(old.screen(), 1, 215, 152),
     biceps: () => at(old.biceps(), 1, 180, BASE),
-    monorail() {
-      const p = wide(); p.rect(L, 248, FULL, 3, '#d8dde8').rect(L, 250, FULL, 1, '#8a94a8'); for (let x = L + 10; x < R; x += 28) p.rect(x, 251, 3, 12, '#aab2c4').rect(x + 2, 251, 1, 12, '#7d879c');
+    monorail(part) { // part: see moves.mjs
+      const p = wide(); if (part !== 2) p.rect(L, 248, FULL, 3, '#d8dde8').rect(L, 250, FULL, 1, '#8a94a8'); if (part !== 2) for (let x = L + 10; x < R; x += 28) p.rect(x, 251, 3, 12, '#aab2c4').rect(x + 2, 251, 1, 12, '#7d879c');
+      if (part === 1) return p.outline(OUT);
       p.rect(28, 238, 66, 10, '#ffffff').poly([[28, 238], [20, 247], [28, 247]], '#ffffff').poly([[94, 238], [102, 247], [94, 247]], '#ffffff').rect(23, 245, 77, 2, '#ff6fae'); for (let x = 32; x < 92; x += 7) p.rect(x, 240, 5, 3, '#22405a').set(x, 240, '#8fd0f0');
       return p.outline(OUT);
     },
-    wheel() {
+    wheel(part) {
       const p = scene(), x0 = 40, y0 = 192, n = 12, spots = [...Array(n)].map((_, k) => [x0 + Math.cos((k * 2 * Math.PI) / n) * 28, y0 + Math.sin((k * 2 * Math.PI) / n) * 28]);
-      p.line(x0, y0, 26, BASE, '#e9e4f0', 2).line(x0, y0, 54, BASE, '#e9e4f0', 2).ring(x0, y0, 29, 2, '#ff8ac6').outline(OUT); spots.forEach(([x, y]) => p.line(x0, y0, x, y, '#ffd6ea'));
+      if (part !== 2) p.line(x0, y0, 26, BASE, '#e9e4f0', 2).line(x0, y0, 54, BASE, '#e9e4f0', 2);
+      if (part === 1) return p.outline(OUT);
+      p.ring(x0, y0, 29, 2, '#ff8ac6').outline(OUT); spots.forEach(([x, y]) => p.line(x0, y0, x, y, '#ffd6ea'));
       const c = scene(); spots.forEach(([x, y], k) => c.rect(Math.round(x) - 3, Math.round(y) - 2, 7, 6, ['#ffd84a', '#5fd0ff', '#8df07c', '#ff6b5e', '#b98bff'][k % 5]).rect(Math.round(x) - 2, Math.round(y) - 1, 5, 2, '#ffffff')); c.oval(x0, y0, 3, 3, '#ffd84a');
       return p.stamp(c.outline(OUT), 0, 0);
     },
     taxis() { const cab = old.taxis().crop(8, 152, 22, 13); return [34, 100, 166, 242].reduce((p, x) => put(p, cab, 1.5, x, 317), scene()); },
     blimp: () => at(old.blimp(), 1.5, 112, 82),
-    cannon() {
+    cannon(part) {
       const p = put(scene(), old.cannon().crop(128, 160, 16, 23), 1.5, 170, 350), q = scene();
+      if (part === 1) return p;
       for (const [x, y] of [[182, 316], [192, 300], [178, 296], [186, 282], [198, 276], [176, 272], [190, 262]]) q.rect(x, y, 8, 5, '#6fbf6a').rect(x + 1, y + 1, 6, 3, '#8fd08a').rect(x + 3, y + 2, 2, 1, '#2f6a3a');
       return p.stamp(q.outline(OUT), 0, 0);
     },

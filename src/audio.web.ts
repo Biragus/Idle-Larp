@@ -8,6 +8,13 @@ const FILES = {
   big: require('../assets/sound/big.wav'),
   offer: require('../assets/sound/offer.wav'),
   exposed: require('../assets/sound/exposed.wav'),
+  vroom: require('../assets/sound/vroom.wav'),
+  whoosh: require('../assets/sound/whoosh.wav'),
+  boom: require('../assets/sound/boom.wav'),
+  twinkle: require('../assets/sound/twinkle.wav'),
+  roar: require('../assets/sound/roar.wav'),
+  boing: require('../assets/sound/boing.wav'),
+  snap: require('../assets/sound/snap.wav'),
   music: require('../assets/sound/music.wav'),
 };
 export type Sfx = Exclude<keyof typeof FILES, 'music'>;
