@@ -9,7 +9,7 @@ const hex = (c) => {
 
 export class Px {
   /** `ox` moves the origin right, so a wide background can be drawn in scene coordinates from -ox. */
-  constructor(w, h, ox = 0) { this.w = w; this.h = h; this.ox = ox; this.d = new Array(w * h).fill(null); }
+  constructor(w, h, ox = 0) { this.w = w; this.h = h; this.ox = ox; this.step = 1; this.d = new Array(w * h).fill(null); }
   get(x, y) { x += this.ox; return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.d[y * this.w + x]; }
   set(x, y, c) {
     x = Math.round(x) + this.ox; y = Math.round(y);
@@ -57,6 +57,8 @@ export class Px {
     return this;
   }
   dots(x, y, w, h, c, mod = 2) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j * (mod > 2 ? 3 : 1)) % mod === 0) this.set(x + i, y + j, c); return this; }
+  /** Colours every pixel of an area with fn(x, y, column, row); null leaves it alone. */
+  each(x, y, w, h, fn) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const c = fn(i, j, i, j); if (c) this.set(i, j, c); } return this; }
   /** Recolour only what is already painted (for shading). */
   tint(x, y, w, h, map) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = this.get(x + i, y + j); if (c && map[c]) this.set(x + i, y + j, map[c]); } return this; }
   outline(c) {

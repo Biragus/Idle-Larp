@@ -4,7 +4,9 @@ import * as city from './city.mjs';
 import * as cosmos from './cosmos.mjs';
 import * as country from './country.mjs';
 import * as downtown from './downtown.mjs';
+import { Fine, smooth } from './fine.mjs';
 import * as galaxy from './galaxy.mjs';
+import { finish } from './home.mjs';
 import * as planet from './planet.mjs';
 import { mini, portraits } from './portraits.mjs';
 import { Px } from './px.mjs';
@@ -20,13 +22,17 @@ fs.mkdirSync(dir, { recursive: true });
 const names = [];
 const boxes = {};
 const save = (name, p, s = S, opaque) => {
+  p = p.f ?? p;
   // Scene layers are stored trimmed, with their position, so phones never blend empty pixels.
   // Half-size pixels (twice the scene size, or wider for backgrounds) are placed in the same units.
-  const fine = p.h === H * 2 ? 2 : 1;
-  if (p.h === H * fine && p.w === W * fine + p.ox * 2) { const { ox } = p; p.ox = 0; const b = p.bounds(); boxes[name] = [(b[0] - ox) / fine, ...b.slice(1).map((v) => v / fine)]; p = p.crop(...b); if (fine === 2) s = 3; }
+  const k = p.h === H * 2 ? 2 : 1;
+  if (p.h === H * k && p.w === W * k + p.ox * 2) { const { ox } = p; p.ox = 0; const b = p.bounds(); boxes[name] = [(b[0] - ox) / k, ...b.slice(1).map((v) => v / k)]; p = p.crop(...b); if (k === 2) s = 3; }
   p.save(`${dir}${name}.png`, s, opaque); names.push(name);
 };
-const scene = () => new Px(W, H);
+/** His rooms are saved with half-size pixels; portraits and icons reuse the same drawings in big ones. */
+let half = false;
+const fine = (draw) => { half = true; try { return draw(); } finally { half = false; } };
+const scene = () => (half ? new Fine() : new Px(W, H));
 
 // ---------------------------------------------------------------- rooms
 
@@ -252,7 +258,7 @@ const BODY = [
 
 function person(b, f, frame) {
   const B = BODY[b], F = FITS[f];
-  const legs = new Px(W, H), body = new Px(W, H), arm = new Px(W, H), p = scene();
+  const legs = scene(), body = scene(), arm = scene(), p = scene();
   // legs
   legs.rect(80, 142, B.back - 82, B.thigh, F.pants).rect(77, 143, 9, B.thigh - 1, F.pants);
   legs.rect(80, 142 + B.thigh - 3, B.back - 82, 3, F.pd);
@@ -263,9 +269,9 @@ function person(b, f, frame) {
   // torso
   for (let i = 0; i + 1 < B.front.length; i++) {
     const [y0, x0] = B.front[i], [y1, x1] = B.front[i + 1];
-    for (let y = y0; y < y1; y++) {
-      const x = Math.round(x0 + ((x1 - x0) * (y - y0)) / (y1 - y0)), back = B.back - (y < 111 ? 111 - y : 0) - (b === 3 && y > 126 ? 4 : 0);
-      body.rect(x, y, back - x, 1, F.a).rect(back - 5, y, 5, 1, F.d).rect(x, y, 2, 1, F.h);
+    for (let y = y0, n = body.step; y < y1; y += n) {
+      const x = Math.round((x0 + ((x1 - x0) * (y - y0)) / (y1 - y0)) / n) * n, back = B.back - (y < 111 ? 111 - y : 0) - (b === 3 && y > 126 ? 4 : 0);
+      body.rect(x, y, back - x, n, F.a).rect(back - 5, y, 5, n, F.d).rect(x, y, 2, n, F.h);
     }
   }
   if (f === 0) {
@@ -328,7 +334,7 @@ function laptop() {
   p.poly([[43, 111], [47, 111], [53, 129], [49, 129]], '#4a4a58').line(47, 111, 53, 129, '#a8f0ff', 2).rect(50, 129, 22, 3, '#9aa0b0').rect(50, 129, 22, 1, '#c9cfdb');
   return p.outline(OUT);
 }
-const glow = (() => { const p = scene(); for (let y = 100; y < 131; y++) for (let x = 54; x < 86; x++) { const k = Math.hypot(x - 52, (y - 119) * 1.2); if (k < 14) p.set(x, y, '#a8f0ff1c'); else if (k < 22) p.set(x, y, '#a8f0ff0e'); } return p; })();
+const glow = () => { const p = scene(); p.each(54, 100, 32, 31, (x, y) => { const k = Math.hypot(x - 52, (y - 119) * 1.2); return k < 14 ? '#a8f0ff1c' : k < 22 ? '#a8f0ff0e' : null; }); return p; };
 
 function woodChair() {
   const p = scene();
@@ -350,9 +356,9 @@ const items = {
   leds() {
     const p = scene();
     p.rect(0, 10, W, 2, '#d08bff').rect(0, 10, W, 1, '#ffffff');
-    for (let y = 12; y < 40; y++) for (let x = 0; x < W; x++) if (y < 18 || (y < 26 && (x + y) % 2 === 0) || (x % 2 === 0 && y % 2 === 0)) p.set(x, y, '#a24bff44');
+    p.each(0, 12, W, 28, (x, y, i, j) => (y < 18 || (y < 26 && (i + j) % 2 === 0) || (i % 2 === 0 && j % 2 === 0) ? '#a24bff44' : null));
     p.rect(26, 138, 42, 1, '#d08bff');
-    for (let y = 139; y < 176; y++) for (let x = 26; x < 68; x++) if ((x + y) % 2 === 0 || y < 150) p.set(x, y, '#a24bff44');
+    p.each(26, 139, 42, 37, (x, y, i, j) => ((i + j) % 2 === 0 || y < 150 ? '#a24bff44' : null));
     return p;
   },
   neon() {
@@ -360,6 +366,7 @@ const items = {
     p.text('HUSTLE', 77, 28, '#ff4fa044', 2);
     const q = scene().text('HUSTLE', 77, 28, '#ffd6ea', 2); 
     const o = scene().stamp(q, 0, 0).outline('#ff4fa0');
+    if (half) o.outline('#ff4fa0').outline('#d9347f'); // the edge would be too thin to read on pale walls
     return p.stamp(o, 0, 0);
   },
   lambo: () => photo(76, 48, '#8fd3e6', lambo),
@@ -382,7 +389,7 @@ const items = {
   keyboard() { const p = scene(); p.rect(56, 127, 15, 2, '#26222f'); ['#ff5f7a', '#ffc24a', '#7dff9a', '#5fd0ff', '#b98bff'].forEach((c, i) => p.rect(56 + i * 3, 126, 2, 1, c)); return p.outline(OUT); },
   ringlight() {
     const p = scene();
-    for (let y = 72; y < 112; y++) for (let x = 0; x < 34; x++) { const q = Math.hypot(x - 11, y - 92); if (q > 11 && q < 17 && (x + y) % 2) p.set(x, y, '#fff3c455'); }
+    p.each(0, 72, 34, 40, (x, y, i, j) => { const q = Math.hypot(x - 11, y - 92); return q > 11 && q < 17 && (i + j) % 2 ? '#fff3c455' : null; });
     const o = scene().rect(10, 104, 2, 66, '#4a4458').line(10, 160, 3, 176, '#4a4458', 2).line(11, 160, 18, 176, '#4a4458', 2).ring(11, 92, 11, 4, '#fff8e0').ring(11, 92, 11, 1, '#ffe08a').rect(9, 88, 5, 9, '#26222f').rect(10, 89, 3, 7, '#5fd0ff').outline(OUT);
     return p.stamp(o, 0, 0);
   },
@@ -464,13 +471,16 @@ const icons = {
 
 // ---------------------------------------------------------------- write everything
 
-rooms.forEach((r) => { const p = r(); save(`room_${r.name}`, p, S, true); save(`thumb_${r.name}`, p.crop(0, 24, W, 100), 2, true); });
-for (let b = 0; b < 4; b++) for (let f = 0; f < 4; f++) for (const fr of [0, 1]) save(`body_${b}_${f}_${fr}`, person(b, f, fr));
-for (const b of [0, 2, 3]) for (const h of [0, 1]) for (const s of [0, 1]) for (const e of [0, 1]) save(`head_${b}_${h}_${s}_${e}`, head(b === 0, h, s, e, b === 3));
-save('desk', desk()); save('laptop', laptop()); save('glow', glow);
-save('chair_0', woodChair()); save('chair_1', gamingChair());
-for (const fr of [0, 1]) { save(`watch_${fr}`, watch(fr)); save(`flies_${fr}`, flies(fr)); }
-for (const [k, d] of Object.entries(items)) save(`item_${k}`, d());
+fine(() => {
+  rooms.forEach((r) => { const p = finish('room', r.name, r()).f; save(`room_${r.name}`, p, S, true); save(`thumb_${r.name}`, p.crop(0, 48, W * 2, 200), 1, true); });
+  for (let b = 0; b < 4; b++) for (let f = 0; f < 4; f++) for (const fr of [0, 1]) save(`body_${b}_${f}_${fr}`, finish('body', '', person(b, f, fr), { f, fit: FITS[f], frame: fr }));
+  for (const [k, d] of Object.entries({ desk, laptop, chair_1: gamingChair, ...items })) save(`${items[k] ? 'item_' : ''}${k}`, finish('thing', k, d()));
+  save('glow', glow());
+  for (const fr of [0, 1]) { save(`watch_${fr}`, watch(fr)); save(`flies_${fr}`, flies(fr)); }
+});
+// these two are all straight edges, so their corners get rounded instead
+save('chair_0', finish('thing', 'chair_0', smooth(woodChair())));
+for (const b of [0, 2, 3]) for (const h of [0, 1]) for (const s of [0, 1]) for (const e of [0, 1]) save(`head_${b}_${h}_${s}_${e}`, finish('head', '', smooth(head(b === 0, h, s, e, b === 3)), { fat: !b, hair: h, skin: s, shades: e, jacked: b === 3 }));
 for (const [k, d] of Object.entries(icons)) save(`icon_${k}`, ic(d), 8);
 
 // the city

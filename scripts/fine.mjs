@@ -46,3 +46,40 @@ export const at = (o, k, x, y, line) => put(scene(), o, k, x, y, line);
 
 /** The nameplate of the space stages; the app writes the name on it. */
 export const plate = (c, d) => () => scene().rect(62, 374, 164, 24, '#241a3a').rect(62, 374, 164, 1, c).rect(62, 397, 164, 1, d).rect(66, 377, 156, 1, d + '88').rect(66, 394, 156, 1, d + '88').rect(58, 378, 4, 16, c).rect(226, 378, 4, 16, c).outline(OUT);
+
+/**
+ * Takes the same drawing calls as Px on the 144x208 scene, but paints half-size pixels, so shapes come out finer.
+ * Coordinates may be halves.
+ */
+export class Fine {
+  constructor(w = W / 2, h = H / 2) { this.f = new Px(w * 2, h * 2); this.step = 0.5; }
+  set(x, y, c) { return this.rect(x, y, 1, 1, c); }
+  get(x, y) { return this.f.get(x * 2, y * 2); }
+  rect(x, y, w, h, c) { this.f.rect(Math.round(x * 2), Math.round(y * 2), Math.round(w * 2), Math.round(h * 2), c); return this; }
+  frame(x, y, w, h, c) { return this.rect(x, y, w, 1, c).rect(x, y + h - 1, w, 1, c).rect(x, y, 1, h, c).rect(x + w - 1, y, 1, h, c); }
+  line(x0, y0, x1, y1, c, t = 1) { this.f.line(x0 * 2, y0 * 2, x1 * 2, y1 * 2, c, t * 2); return this; }
+  oval(x, y, rx, ry, c) { this.f.oval(x * 2 + 0.5, y * 2 + 0.5, rx * 2 + 0.5, ry * 2 + 0.5, c); return this; }
+  ring(x, y, r, t, c) { this.f.ring(x * 2 + 0.5, y * 2 + 0.5, r * 2 + 0.5, t * 2, c); return this; }
+  poly(pts, c) {
+    const ys = pts.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    for (let j = y0 * 2; j <= y1 * 2 + 1; j++) {
+      const m = Math.min(y1 - 0.01, y0 + 0.01 + ((j - y0 * 2) * (y1 - y0)) / ((y1 - y0) * 2 + 1)), xs = [];
+      pts.forEach(([ax, ay], i) => { const [bx, by] = pts[(i + 1) % pts.length]; if (ay <= m !== by <= m) xs.push(ax + ((m - ay) / (by - ay)) * (bx - ax)); });
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i] * 2); this.f.rect(a, j, Math.round(xs[i + 1] * 2) + 2 - a, 1, c); }
+    }
+    return this;
+  }
+  bands(x, y, w, h, cols) { this.f.bands(x * 2, y * 2, w * 2, h * 2, cols); return this; }
+  dots(x, y, w, h, c, mod) { this.f.dots(x * 2, y * 2, w * 2, h * 2, c, mod); return this; }
+  each(x, y, w, h, fn) { this.f.each(x * 2, y * 2, w * 2, h * 2, (a, b) => fn(a / 2, b / 2, a, b)); return this; }
+  text(s, x, y, c, k = 1) { this.f.text(s, x * 2, y * 2, c, k * 2); return this; }
+  outline(c) { this.f.outline(c); return this; }
+  stamp(o, x, y) { this.f.stamp(o.f ?? o, x * 2, y * 2); return this; }
+}
+/** Doubles a big-pixel scene sprite in place: rounded steps, and a thin outline. */
+export function smooth(o, line = OUT) {
+  const edge = (x, y) => o.get(x, y) === line && !(o.get(x - 1, y) && o.get(x + 1, y) && o.get(x, y - 1) && o.get(x, y + 1));
+  const s = new Px(o.w, o.h); for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) if (!edge(x, y)) s.set(x, y, o.get(x, y));
+  const r = new Fine(); r.f = double(s).outline(line); return r;
+}
