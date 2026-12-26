@@ -7,8 +7,23 @@ import { bodyStage, income, levelOf, placeName, stageNow, tap, tapValue, type Ga
 import { act, feedback, getState, useGame } from '../store';
 import { C, FONT, T } from './kit';
 
-/** When the view is shorter than the scene: what to centre on, and the highest thing never to cut off. One per stage. */
-const VIEW = [{ focus: 124, keep: 70 }, { focus: 128, keep: 92 }, { focus: 124, keep: 92 }, { focus: 122, keep: 92 }, { focus: 124, keep: 92 }, { focus: 126, keep: 92 }];
+/** Every stage after Home has a background this wide (20 extra on each side), and keeps what matters inside the middle SAFE_W. */
+const WIDE = SCENE_W + 40, SAFE_W = 130;
+/** Per stage after Home: the first row worth showing, and what to centre on when a menu leaves too little room for all of it. */
+const VIEW = [{ first: 4, focus: 128 }, { first: 22, focus: 130 }, { first: 3, focus: 114 }, { first: 0, focus: 120 }, { first: 2, focus: 122 }];
+
+/** How big to draw the scene, and which row goes at the top of the view. */
+function fit(w: number, h: number, stage: number) {
+  if (!stage) { // his room is a close-up: fill the view, and never cut off his head
+    const scale = Math.max(w / SCENE_W, h / SCENE_H), rows = h / scale;
+    return { scale, row: Math.max(0, Math.min(SCENE_H - rows, 124 - rows / 2, 70)) };
+  }
+  const { first, focus } = VIEW[stage - 1], need = SCENE_H - first;
+  // As big as possible with everything in view, but never so small that the background runs out.
+  const scale = Math.max(w / WIDE, h / SCENE_H, Math.min(w / SAFE_W, h / need)), rows = h / scale;
+  const row = rows >= need ? first - (rows - need) / 2 : focus - rows / 2;
+  return { scale, row: Math.max(0, Math.min(SCENE_H - rows, row)) };
+}
 const WEB = Platform.OS === 'web';
 
 const outfitOf = (has: (id: string) => boolean) => (has('suit') ? 3 : has('quarterzip') ? 2 : has('hoodie') ? 1 : 0);
@@ -55,11 +70,10 @@ function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
   return [
     'city_sky',
     ...(has('fireworks') ? [`fireworks_${frame}` as ArtName] : []), ...own('blimp', 'bigjet'),
-    ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'lighthouse'), ...own('stadium', 'airport', 'monorail'),
-    ...works(1, 'co'),
+    ...place('downtown'), ...own('screen', 'wheel', 'hq', 'biceps', 'stadium', 'airport'),
     ...(has('statue') ? [`statue_${outfitOf(has)}` as ArtName, ...own('lasers')] : []),
-    ...own('dome'), has('taxis') ? 'item_taxis' : `cars_${frame}`,
-    ...own('park', 'billboard'), ...place('harbour', 'city'), ...own('yacht', 'bridge', 'cannon'),
+    ...own('monorail'), ...works(1, 'co'), ...own('dome'), has('taxis') ? 'item_taxis' : `cars_${frame}`,
+    ...own('lighthouse', 'park', 'cannon', 'billboard'), ...place('harbour', 'city'), ...own('yacht', 'bridge'),
   ];
 }
 
@@ -108,7 +122,7 @@ type SignAt = { id: string; box: [x: number, y: number, w: number, h: number]; s
 /** Names written over blank signs in the art, per stage. A thing's sign shows once it is owned. */
 const SIGNS: SignAt[][] = [
   [],
-  [{ id: 'city', box: [10, 166, 39, 11], size: 8 }],
+  [{ id: 'city', box: [9, 163, 37, 8.5], size: 7 }],
   [{ id: 'country', box: [45, 190, 54, 10], size: 9 }, { id: 'town', box: [94.5, 177.5, 34, 6], size: 5.5 }],
   [{ id: 'world', box: [32, 187, 80, 11], size: 11 }],
   [{ id: 'galaxy', box: [32, 187, 80, 11], size: 11 }],
@@ -201,9 +215,8 @@ export const Scene = memo(function Scene() {
     return () => clearInterval(t);
   }, [working]);
 
-  const scale = Math.max(box.w / SCENE_W, box.h / SCENE_H);
+  const { scale, row } = fit(box.w, box.h, stage);
   const w = SCENE_W * scale, h = SCENE_H * scale;
-  const top = Math.min(0, Math.max(box.h - h, box.h / 2 - VIEW[stage].focus * scale, -VIEW[stage].keep * scale));
 
   const grind = useCallback((x: number, y: number) => {
     const text = '+' + cash(tapValue(getState()));
@@ -235,7 +248,7 @@ export const Scene = memo(function Scene() {
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {box.w > 0 && (
-        <View style={{ position: 'absolute', left: (box.w - w) / 2, top, width: w, height: h, pointerEvents: 'none' }}>
+        <View style={{ position: 'absolute', left: (box.w - w) / 2, top: -row * scale, width: w, height: h, pointerEvents: 'none' }}>
           <Room scale={scale} frame={frame} />
           {SIGNS[stage].map((sign) => <Sign key={sign.id} {...sign} scale={scale} />)}
         </View>

@@ -1,12 +1,11 @@
-// The World stage, and the icons for Country and World. Scene is 144x208; with a menu open only y 80-170 shows,
-// and tall phones hide 8 pixels on each side.
+// Pieces of the World stage in big pixels, on a 144x208 scene, and the icons for Country and World. world.mjs lays out the stage.
 import { building, GOLD, OUT, small } from './city.mjs';
 import { carved } from './country.mjs';
 import { Px } from './px.mjs';
 
 const W = 144, H = 208, scene = () => new Px(W, H);
 const wobble = (q, a, b, c) => Math.sin(q * 3 + a) * 0.05 + Math.sin(q * 5 + b) * 0.04 + Math.sin(q * 9 + c) * 0.02;
-const dist = (x, y, cx, cy, rx, ry, seed) => { const dx = (x - cx) / rx, dy = (y - cy) / ry; return Math.hypot(dx, dy) - wobble(Math.atan2(dy, dx), seed, seed * 2, seed * 3); };
+export const dist = (x, y, cx, cy, rx, ry, seed) => { const dx = (x - cx) / rx, dy = (y - cy) / ry; return Math.hypot(dx, dy) - wobble(Math.atan2(dy, dx), seed, seed * 2, seed * 3); };
 const STONE = { hi: '#c9c4cf', a: '#9d98a8', lo: '#6f6a7c' };
 
 const hut = (p, x, y, c) => p.rect(x, y - 4, 6, 4, '#f4efe4').poly([[x - 1, y - 4], [x + 2.5, y - 8], [x + 6, y - 4]], c).rect(x + 2, y - 3, 2, 3, '#7a4a35');
@@ -47,17 +46,7 @@ const forIcons = () => ({
 const PX = 72, PY = 122, R = 43;
 const inPlanet = (x, y) => Math.hypot(x - PX, y - PY) <= R;
 const isLand = (x, y) => dist(x, y, 54, 104, 17, 15, 2) < 1 || dist(x, y, 63, 137, 10, 17, 5) < 1 || dist(x, y, 95, 112, 15, 21, 3) < 1 || dist(x, y, 97, 146, 10, 6, 7) < 1 || dist(x, y, 77, 92, 8, 5, 6) < 1;
-const shade = (x, y) => Math.hypot(x - PX + 14, y - PY + 16) / R; // light from the upper left
-
-export function space() {
-  const p = scene();
-  p.bands(0, 0, W, H, ['#120d26', '#1a1236', '#231746', '#1a1236', '#120d26']);
-  for (let i = 0; i < 130; i++) { const x = (i * 67 + i * i * 3) % W, y = (i * 41 + i * i * 7) % H; p.set(x, y, ['#ffffff', '#b9a8e8', '#8a7ab8', '#ffe9a3'][i % 4]); if (i % 17 === 0) p.set(x + 1, y, '#8a7ab8').set(x - 1, y, '#8a7ab8').set(x, y + 1, '#8a7ab8').set(x, y - 1, '#8a7ab8'); }
-  // the moon, still blank
-  p.oval(112, 36, 15, 15, '#d8d4e0').oval(115, 39, 12, 12, '#c4bfd0').oval(109, 33, 11, 11, '#d8d4e0');
-  for (const [x, y, r] of [[104, 30, 2], [116, 27, 3], [108, 42, 3], [120, 40, 2], [113, 35, 1]]) p.oval(x, y, r, r, '#aba5ba').oval(x + 0.6, y + 0.6, Math.max(0, r - 1), Math.max(0, r - 1), '#bdb7ca');
-  return p;
-}
+const shade = (x, y) => Math.hypot(x - PX + 14, y - PY + 16) / R;
 const paint = (sea, seaLo, seaDeep) => {
   const p = scene();
   for (let y = PY - R - 3; y <= PY + R + 3; y++) for (let x = PX - R - 3; x <= PX + R + 3; x++) {
@@ -67,58 +56,13 @@ const paint = (sea, seaLo, seaDeep) => {
   }
   return p;
 };
-export function planet() {
-  const p = paint('#4fb8ea', '#3a9ad4', '#2b74ac');
-  p.stamp(continents(), 0, 0);
-  for (let y = PY - R; y <= PY + R; y++) for (let x = PX - R; x <= PX + R; x++) if (inPlanet(x, y) && (y < PY - 37 + Math.sin(x / 3) * 1.5 || y > PY + 38 + Math.sin(x / 4))) p.set(x, y, '#f4fbff');
-  return p.stamp(clouds(), 0, 0);
-}
-function continents() {
-  const p = scene();
-  for (let y = PY - R; y <= PY + R; y++) for (let x = PX - R; x <= PX + R; x++) if (inPlanet(x, y) && isLand(x, y)) { const k = shade(x, y) + ((x + y) % 2) * 0.05, dry = dist(x, y, 97, 108, 9, 9, 1) < 1; p.set(x, y, dry ? (k < 1.1 ? '#e9c98a' : '#b99a60') : k < 0.85 ? '#7fcf6e' : k < 1.18 ? '#5fae58' : '#417f48'); }
-  return p;
-}
 function clouds() {
   const p = scene(), puff = (x, y, w) => { for (let i = 0; i < w; i++) if (inPlanet(x + i, y)) p.set(x + i, y, '#ffffffdd'); for (let i = 2; i < w - 3; i++) if (inPlanet(x + i, y - 1)) p.set(x + i, y - 1, '#ffffffdd'); };
   puff(36, 118, 13); puff(66, 100, 14); puff(84, 132, 15); puff(48, 152, 14); puff(78, 160, 10); puff(100, 98, 9);
   return p;
 }
 const lit = (f) => { const p = scene(); for (let i = 0; i < 90; i++) { const x = 34 + ((i * 29 + f * 3) % 80), y = 84 + ((i * 47) % 78); if (inPlanet(x, y) && isLand(x, y) && shade(x, y) > 0.75) p.set(x, y, i % 3 ? '#ffe9a3' : '#ffffff'); } return p; };
-
-export const worldPlaces = {
-  seas() { // shipping lanes and cruise ships
-    const p = scene();
-    for (const pts of [[[40, 128], [50, 134], [72, 122], [82, 128]], [[74, 104], [80, 116], [76, 136], [84, 150]], [[44, 120], [34, 124]]]) for (let k = 0; k + 1 < pts.length; k++) { const [a, b] = pts[k], [c, d] = pts[k + 1], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let q = 0; q < n; q += 3) p.set(a + ((c - a) * q) / n, b + ((d - b) * q) / n, '#ffffff'); }
-    const ships = scene();
-    for (const [x, y] of [[42, 127], [74, 112], [76, 142]]) ships.rect(x, y, 8, 2, '#ffffff').rect(x + 1, y + 2, 6, 1, '#ff6b5e').rect(x + 2, y - 2, 4, 2, '#ffd84a');
-    return p.stamp(ships.outline(OUT), 0, 0);
-  },
-  orbit() {
-    const p = scene();
-    for (let k = 0; k < 220; k++) { const q = (k / 220) * Math.PI * 2, x = PX + Math.cos(q) * 62, y = PY + Math.sin(q) * 50 - Math.cos(q) * 10; if (k % 4 < 2 && !inPlanet(x, y)) p.set(x, y, '#b98bff'); }
-    return p;
-  },
-  world() { // nameplate
-    const p = scene();
-    p.rect(30, 186, 84, 13, '#2e2540').rect(30, 186, 84, 1, '#b98bff').rect(30, 198, 84, 1, '#6d4fb0').rect(28, 188, 2, 9, '#b98bff').rect(114, 188, 2, 9, '#b98bff');
-    return p.outline(OUT);
-  },
-};
-
-const ANGLES = [40, 66, 92, 118, 144, 216, 242, 268, 294, 320];
 export const EMPIRE = [['#e8606a', '#ff9a9a'], ['#c99a62', '#ecc890'], ['#e8384f', '#ff8a90'], ['#e9e0cc', '#ffffff'], ['#f0983a', '#ffc27a'], ['#c9d4e2', '#ffffff'], ['#8fa0ba', '#c4d2e6'], ['#7a6fe0', '#aaa2ff'], ['#f08ac0', '#ffc0de'], ['#ffd84a', '#fff3c4']];
-/** Towers so tall they stick out of the planet. Longer from level 25. */
-export function empire(i, tier) {
-  const p = scene(), q = ((ANGLES[i] - 90) * Math.PI) / 180, len = tier ? 15 : 8, [c, hi] = EMPIRE[i];
-  const at = (r) => [PX + Math.cos(q) * r, PY + Math.sin(q) * r], nx = -Math.sin(q), ny = Math.cos(q);
-  for (let r = R - 3; r < R + len; r += 0.5) for (let t = -3; t <= 3; t += 0.5) {
-    const w = r > R + len * 0.6 ? 2 : 3; if (Math.abs(t) > w) continue;
-    const [x, y] = at(r); p.set(x + nx * t, y + ny * t, t < -1 ? hi : c);
-  }
-  for (let r = R + 1; r < R + len - 2; r += 3) { const [x, y] = at(r); p.set(x, y, '#fff3b0').set(x + nx * 2, y + ny * 2, '#3a3350'); }
-  const [x, y] = at(R + len + 1); p.oval(x, y, tier ? 2 : 1, tier ? 2 : 1, hi);
-  return p.outline(OUT);
-}
 
 /** Both halves of an ellipse around the planet; the far half is hidden behind it. */
 const halo = (p, rx, ry, t, cols) => { for (let y = PY - ry - 4; y <= PY + ry + 4; y++) for (let x = 0; x < W; x++) { const k = Math.hypot((x - PX) / rx, (y - PY - 6) / ry); if (k <= 1 && k > 1 - t && !(y < PY + 6 && inPlanet(x, y))) p.set(x, y, cols[Math.min(cols.length - 1, Math.floor(((1 - k) / t) * cols.length))]); } return p; };
@@ -196,9 +140,6 @@ export const worldThings = (face) => ({
   },
 });
 export { lit as cityLights };
-
-/** The world picture used in menus: planet plus whatever you own of it so far. */
-export const worldThumb = (id) => { const p = space().stamp(planet(), 0, 0); if (id !== 'world') p.stamp(worldPlaces.seas(), 0, 0); if (id === 'orbit') p.stamp(worldPlaces.orbit(), 0, 0).stamp(empire(0, 1), 0, 0).stamp(empire(8, 1), 0, 0); return p; };
 
 // ================================================================ icons, 18x18
 

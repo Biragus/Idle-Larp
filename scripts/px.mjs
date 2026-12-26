@@ -8,10 +8,11 @@ const hex = (c) => {
 };
 
 export class Px {
-  constructor(w, h) { this.w = w; this.h = h; this.d = new Array(w * h).fill(null); }
-  get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.d[y * this.w + x]; }
+  /** `ox` moves the origin right, so a wide background can be drawn in scene coordinates from -ox. */
+  constructor(w, h, ox = 0) { this.w = w; this.h = h; this.ox = ox; this.d = new Array(w * h).fill(null); }
+  get(x, y) { x += this.ox; return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.d[y * this.w + x]; }
   set(x, y, c) {
-    x = Math.round(x); y = Math.round(y);
+    x = Math.round(x) + this.ox; y = Math.round(y);
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return this;
     this.d[y * this.w + x] = c; return this;
   }
@@ -60,7 +61,7 @@ export class Px {
   tint(x, y, w, h, map) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = this.get(x + i, y + j); if (c && map[c]) this.set(x + i, y + j, map[c]); } return this; }
   outline(c) {
     const add = [];
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++)
+    for (let y = 0; y < this.h; y++) for (let x = -this.ox; x < this.w - this.ox; x++)
       if (!this.get(x, y) && (this.get(x - 1, y) || this.get(x + 1, y) || this.get(x, y - 1) || this.get(x, y + 1))) add.push([x, y]);
     for (const [x, y] of add) this.set(x, y, c);
     return this;

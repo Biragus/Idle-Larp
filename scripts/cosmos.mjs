@@ -1,6 +1,5 @@
-// The Galaxy and Universe stages. Scene is 144x208; with a menu open only y 80-170 shows,
-// and tall phones hide 8 pixels on each side.
-import { GOLD, OUT, small } from './city.mjs';
+// Pieces of the Galaxy and Universe stages in big pixels, on a 144x208 scene, and their icons. galaxy.mjs and universe.mjs lay out the stages.
+import { GOLD, OUT } from './city.mjs';
 import { cut, EMPIRE } from './planet.mjs';
 import { Px } from './px.mjs';
 
@@ -8,26 +7,24 @@ const W = 144, H = 208, scene = () => new Px(W, H), RAD = Math.PI / 180;
 const own = (draw, line = OUT) => { const p = new Px(18, 18); draw(p); return p.outline(line); };
 const lum = (c) => { const n = parseInt(c.slice(1, 7), 16); return ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10; };
 /** Repaint a picture in a few shades, light to dark. */
-const shades = (o, cols) => { const r = new Px(o.w, o.h); o.d.forEach((c, i) => { if (c) { const l = lum(c); r.d[i] = cols[l > 200 ? 0 : l > 150 ? 1 : l > 95 ? 2 : l > 45 ? 3 : 4]; } }); return r; };
+export const shades = (o, cols) => { const r = new Px(o.w, o.h); o.d.forEach((c, i) => { if (c) { const l = lum(c); r.d[i] = cols[l > 200 ? 0 : l > 150 ? 1 : l > 95 ? 2 : l > 45 ? 3 : 4]; } }); return r; };
 const twice = (o) => { const r = new Px(o.w * 2, o.h * 2); for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) r.set(x, y, o.get(x >> 1, y >> 1)); return r; };
-const stars = (p, n, cols, seed) => { for (let i = 0; i < n; i++) p.set((i * 61 + i * i * seed) % W, (i * 43 + i * i * 5) % H, cols[i % cols.length]); return p; };
-const sparkle = (p, x, y, c, r = 1) => { p.set(x, y, '#ffffff'); for (let k = 1; k <= r; k++) p.set(x + k, y, c).set(x - k, y, c).set(x, y + k, c).set(x, y - k, c); return p; };
-const plate = (c, d) => () => scene().rect(30, 186, 84, 13, '#241a3a').rect(30, 186, 84, 1, c).rect(30, 198, 84, 1, d).rect(28, 188, 2, 9, c).rect(114, 188, 2, 9, c).outline(OUT);
+export const sparkle = (p, x, y, c, r = 1) => { p.set(x, y, '#ffffff'); for (let k = 1; k <= r; k++) p.set(x + k, y, c).set(x - k, y, c).set(x, y + k, c).set(x, y - k, c); return p; };
 
 /** One tiny badge per business, in the usual order. */
 const BADGE = [
-  ['.....', '#...#', '#####', '#...#', '.....'], ['#####', '#.#.#', '#####', '#...#', '#####'], ['#....', '###..', '#####', '###..', '#....'],
+  ['.....', '#...#', '#####', '#...#', '.....'], ['#####', '#.#.#', '#####', '#...#', '#####'], ['#...#', '.#.#.', '#####', '#...#', '#####'],
   ['#.#.#', '#####', '.###.', '.###.', '.###.'], ['...##', '#####', '#####', '.#.##', '.#...'], ['....#', '..#.#', '..#.#', '#.#.#', '#.#.#'],
   ['..#..', '#####', '#.#.#', '#####', '.#.#.'], ['..#..', '#####', '.###.', '.###.', '....#'], ['.#.#.', '#...#', '#...#', '#...#', '.#.#.'], ['.###.', '#...#', '#.#.#', '#...#', '.###.'],
 ];
-const badge = (p, i, x, y, c) => { BADGE[i].forEach((row, j) => [...row].forEach((b, k) => b === '#' && p.set(x + k, y + j, c))); return p; };
-const mix = (c, k) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
+export const badge = (p, i, x, y, c) => { BADGE[i].forEach((row, j) => [...row].forEach((b, k) => b === '#' && p.set(x + k, y + j, c))); return p; };
+export const mix = (c, k) => '#' + [1, 3, 5].map((i) => Math.max(0, Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k))).toString(16).padStart(2, '0')).join('');
 
 // ================================================================ GALAXY
 
 const GX = 72, GY = 124;
 /** Paints a spiral galaxy. Colours run from the middle out. */
-function swirl(p, cx, cy, rx, ry, tilt, cols, turns = 4.2) {
+export function swirl(p, cx, cy, rx, ry, tilt, cols, turns = 4.2) {
   const cs = Math.cos(tilt), sn = Math.sin(tilt);
   for (let y = Math.floor(cy - rx); y <= cy + rx; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
     const dx = x - cx, dy = y - cy, u = (dx * cs + dy * sn) / rx, v = (-dx * sn + dy * cs) / ry, r = Math.hypot(u, v);
@@ -38,44 +35,9 @@ function swirl(p, cx, cy, rx, ry, tilt, cols, turns = 4.2) {
   }
   return p;
 }
-const PINK = ['#fff8e0', '#ffe3b8', '#ff9ccc', '#b070e8', '#6a4fc0', '#46368c'], BLUE = ['#ffffff', '#d6f4ff', '#7fd0ff', '#4f8ae0', '#3a5ab0', '#2c3f80'];
-
-export function deepspace() {
-  const p = scene().bands(0, 0, W, H, ['#140c2c', '#1c1040', '#28154e', '#1c1040', '#140c2c']);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = Math.sin(x / 17 + y / 29) + Math.sin(y / 13 - x / 31) + Math.sin((x + y) / 23); if (k > 1.7 && (x + y) % 2) p.set(x, y, '#3a1f66'); }
-  stars(p, 190, ['#ffffff', '#c9b6ff', '#8a7ab8', '#ffe9a3', '#9fd8ff'], 3);
-  for (const [x, y] of [[16, 90], [130, 104], [90, 20], [40, 180], [118, 190], [24, 40]]) sparkle(p, x, y, '#a890e0', 2);
-  return p;
-}
+export const PINK = ['#fff8e0', '#ffe3b8', '#ff9ccc', '#b070e8', '#6a4fc0', '#46368c'];
+export const BLUE = ['#ffffff', '#d6f4ff', '#7fd0ff', '#4f8ae0', '#3a5ab0', '#2c3f80'];
 export const galaxy = () => swirl(scene(), GX, GY, 47, 29, -0.28, PINK);
-/** Stars along the arms, taking turns. */
-export function twinkle(f) {
-  const p = scene();
-  for (let i = 0; i < 44; i++) { const q = i * 2.4, r = 8 + ((i * 17) % 34), x = Math.round(GX + Math.cos(q) * r), y = Math.round(GY + Math.sin(q) * r * 0.6 - Math.cos(q) * r * 0.28); if (i % 2 === f) (i % 5 ? p.set(x, y, '#ffffff') : sparkle(p, x, y, '#ffd6ea')); }
-  return p;
-}
-
-export const galaxyPlaces = {
-  spiral() { // little villas with a gate, along the arms
-    const p = scene();
-    for (const [x, y, c] of [[42, 128, '#ff9ccc'], [52, 141, '#7fe8e0'], [70, 144, '#ffd84a'], [92, 134, '#ff9ccc'], [101, 116, '#7fe8e0'], [90, 105, '#ffd84a'], [54, 108, '#c79bff']]) p.rect(x, y - 3, 6, 4, '#fff6e6').rect(x - 1, y - 5, 8, 2, c).rect(x + 1, y - 2, 1, 2, '#5fb7e0').rect(x + 4, y - 2, 1, 3, '#7a4a35');
-    p.rect(30, 113, 2, 10, GOLD.a).rect(39, 113, 2, 10, GOLD.a).rect(30, 112, 11, 2, GOLD.h).rect(33, 115, 1, 8, GOLD.d).rect(35, 115, 1, 8, GOLD.d).rect(37, 115, 1, 8, GOLD.d);
-    return p.outline(OUT);
-  },
-  core() {
-    const p = scene();
-    for (let k = 0; k < 16; k++) { const q = k * 22.5 * RAD, n = k % 2 ? 11 : 17; for (let r = 7; r < n; r++) if (r % 2 || r < 11) p.set(GX + Math.cos(q) * r, GY + Math.sin(q) * r * 0.75, '#ffe08a'); }
-    return p.oval(GX, GY, 8, 6, '#ffd84a').oval(GX, GY, 6, 4, '#fff3c4').oval(GX, GY, 3, 2, '#ffffff');
-  },
-  galaxy: plate('#ff9ccc', '#a84f88'), // the name goes on it
-};
-
-const ORBIT = [22, 50, 78, 104, 132, 228, 256, 282, 310, 338];
-/** A federation is a planet with its badge. From level 25 it is bigger and has a ring. */
-export function federation(i, tier) {
-  const q = (ORBIT[i] - 90) * RAD, x = Math.round(GX + Math.cos(q) * 53), y = Math.round(GY + Math.sin(q) * 46), [c, hi] = EMPIRE[i];
-  return world(scene(), i, x, y, tier ? 8 : 5.5, tier, c, hi).outline(OUT);
-}
 function world(p, i, x, y, r, tier, c, hi) {
   p.oval(x, y, r, r, mix(c, 0.72)).oval(x - 1, y - 1, r - 1, r - 1, c).oval(x - r * 0.35, y - r * 0.4, r * 0.4, r * 0.35, hi);
   badge(p, i, x - 2, y - 2, '#2a1f3d');
@@ -164,62 +126,6 @@ export const galaxyThings = (face) => ({
 // ================================================================ UNIVERSE
 
 const UX = 72, UY = 126, UR = 36;
-export function voidspace() {
-  const p = scene().bands(0, 0, W, H, ['#0a1420', '#0d1c2c', '#12263a', '#0d1c2c', '#0a1420']);
-  // the web everything hangs in
-  const knots = Array.from({ length: 34 }, (_, i) => [(i * 47 + 11) % W, (i * 71 + i * i * 3) % H]);
-  knots.forEach(([x, y], i) => knots.forEach(([a, b], j) => { if (j > i && Math.hypot(a - x, b - y) < 34) { const n = Math.max(Math.abs(a - x), Math.abs(b - y)); for (let k = 0; k < n; k++) if (k % 2) p.set(x + ((a - x) * k) / n, y + ((b - y) * k) / n, '#1f4058'); } }));
-  for (const [x, y] of knots) p.set(x, y, '#5fa0b0').set(x + 1, y, '#2f6478').set(x - 1, y, '#2f6478').set(x, y + 1, '#2f6478').set(x, y - 1, '#2f6478');
-  return stars(p, 90, ['#3f7088', '#7fc8d0', '#2f5468'], 7);
-}
-const inside = (x, y) => Math.hypot(x - UX, y - UY) <= UR;
-export function bubble() {
-  const p = scene();
-  for (let y = UY - UR - 3; y <= UY + UR + 3; y++) for (let x = UX - UR - 3; x <= UX + UR + 3; x++) {
-    const d = Math.hypot(x - UX, y - UY), k = Math.sin(x / 9 + y / 14) + Math.sin(y / 8 - x / 13) + ((x + y) % 2) * 0.25;
-    if (d > UR + 2.3) continue;
-    p.set(x, y, d > UR + 1 ? '#7fe8e066' : d > UR ? '#c9fff6' : d > UR - 2 ? '#3f8fb0' : k > 1.2 ? '#7a3f98' : k > 0.4 ? '#4f3490' : k > -0.7 ? '#2f2a78' : '#1f1c58');
-  }
-  for (let i = 0; i < 80; i++) { const x = UX - 34 + ((i * 29) % 69), y = UY - 34 + ((i * 47) % 69); if (Math.hypot(x - UX, y - UY) < UR - 3) p.set(x, y, ['#ffffff', '#c9b6ff', '#ffe9a3'][i % 3]); }
-  const g = scene();
-  swirl(g, 56, 114, 11, 6, -0.4, PINK, 3); swirl(g, 90, 121, 10, 6, 0.5, BLUE, 3); swirl(g, 66, 143, 10, 5, 0.2, ['#fff8e0', '#ffe9a3', '#ffc27a', '#e0803a', '#a04a40', '#6a3040'], 3); swirl(g, 78, 102, 7, 4, -0.2, BLUE, 3); swirl(g, 91, 143, 7, 4, -0.5, PINK, 3);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = g.get(x, y); if (c && inside(x, y)) p.set(x, y, c); }
-  return glare(p);
-}
-const glare = (p) => { for (let k = 0; k < 40; k++) { const a = (200 + k * 1.6) * RAD; p.set(UX + Math.cos(a) * (UR - 4), UY + Math.sin(a) * (UR - 4), '#e6fffb').set(UX + Math.cos(a) * (UR - 5), UY + Math.sin(a) * (UR - 5), '#a8e8f0'); } return p.rect(49, 145, 2, 2, '#a8e8f0'); };
-/** Light running along the web. */
-export function sparks(f) {
-  const p = scene();
-  for (let i = 0; i < 34; i++) { const x = (i * 47 + 11) % W, y = (i * 71 + i * i * 3) % H; if (i % 2 === f && !inside(x, y)) sparkle(p, x, y, '#7fe8e0', i % 4 ? 1 : 2); }
-  for (let i = 0; i < 26; i++) { const x = UX - 30 + ((i * 23) % 61), y = UY - 30 + ((i * 37) % 61); if (i % 2 === f && Math.hypot(x - UX, y - UY) < UR - 5) sparkle(p, x, y, '#ffffff'); }
-  return p;
-}
-
-export const universePlaces = {
-  edge() { // a boardwalk at the end of everything
-    const p = scene();
-    p.rect(0, 203, W, 5, '#a8744a').rect(0, 203, W, 1, '#d8a070');
-    for (let x = 0; x < W; x += 9) p.rect(x, 204, 1, 4, '#7a5236').rect(x + 3, 196, 1, 7, '#f4efe4');
-    p.rect(0, 196, W, 1, '#f4efe4').rect(0, 199, W, 1, '#d9cfc0');
-    for (const [x, c] of [[14, '#ff6fae'], [118, '#5fd0ff']]) p.line(x, 193, x + 5, 201, c, 2).rect(x + 5, 200, 7, 2, c).rect(x + 4, 202, 1, 2, '#7a5236').rect(x + 10, 202, 1, 2, '#7a5236');
-    return p.outline(OUT);
-  },
-  outside() { // a door, slightly open. Stairs go down.
-    const p = scene();
-    for (let y = 150; y < 186; y++) for (let x = 100; x < 144; x++) if (Math.hypot(x - 121, (y - 169) * 0.8) < 17 && (x + y) % 2) p.set(x, y, '#ffb35c66');
-    const d = scene().rect(112, 154, 18, 30, '#7a4a35').rect(114, 156, 14, 28, '#ffd08a').rect(114, 172, 14, 3, '#e0a050').rect(116, 175, 12, 3, '#c08040').rect(118, 178, 10, 3, '#a06830').rect(120, 181, 8, 3, '#7a4a28').rect(119, 159, 6, 5, '#8a5a40').rect(120, 160, 4, 3, '#eeb48e').poly([[106, 152], [113, 156], [113, 184], [106, 188]], '#a8744a').rect(108, 158, 3, 9, '#8a5a38').rect(108, 172, 3, 9, '#8a5a38').set(111, 170, GOLD.h).rect(114, 182, 5, 2, '#ff6b5e');
-    return p.stamp(d.outline(OUT), 0, 0);
-  },
-  universe: plate('#7fe8e0', '#3a8a98'),
-};
-
-const NODES = [34, 60, 84, 108, 132, 228, 252, 276, 300, 326];
-/** A reality is a small universe on a thread. From level 25 it is bigger and glows. */
-export function reality(i, tier) {
-  const q = (NODES[i] - 90) * RAD, x = Math.round(UX + Math.cos(q) * 54), y = Math.round(UY + Math.sin(q) * 52), [c, hi] = EMPIRE[i], p = scene();
-  for (let r = UR + 1; r < 52; r++) p.set(UX + Math.cos(q) * r, UY + Math.sin(q) * r, r % 2 ? hi : c);
-  return orb(p, i, x, y, tier ? 9 : 6, tier, c, hi);
-}
 function orb(p, i, x, y, r, tier, c, hi) {
   if (tier) for (let b = -13; b <= 13; b++) for (let a = -13; a <= 13; a++) { const d = Math.hypot(a, b); if (d > r + 1 && d < r + 3.6 && (a + b) % 2 === 0) p.set(x + a, y + b, c); }
   p.oval(x, y, r + 1, r + 1, OUT).oval(x, y, r, r, hi).oval(x, y, r - 1, r - 1, mix(c, 0.42)).oval(x - 1, y - 1, r - 2.4, r - 2.4, mix(c, 0.6));
@@ -314,19 +220,6 @@ export const universeThings = (face) => ({
     return p.outline('#7fe8e0');
   },
 });
-
-export const galaxyThumb = (id) => { const p = deepspace().stamp(galaxy(), 0, 0); if (id !== 'galaxy') p.stamp(galaxyPlaces.spiral(), 0, 0); if (id === 'core') p.stamp(galaxyPlaces.core(), 0, 0); return p.stamp(twinkle(0), 0, 0).crop(0, 74, W, 100); };
-export function universeThumb(id) {
-  const p = voidspace().stamp(sparks(0), 0, 0);
-  if (id === 'outside') { // a close-up
-    const o = p.crop(20, 20, 72, 50), door = universePlaces.outside().crop(82, 145, 62, 50);
-    door.d.forEach((c, i) => { if (c?.length === 9) door.d[i] = '#5a4030'; });
-    return twice(o.stamp(door, 0, 0));
-  }
-  p.stamp(bubble(), 0, 0);
-  if (id === 'edge') { p.stamp(universePlaces.edge(), 0, -36); return p.crop(0, 74, W, 100); }
-  return p.crop(0, 76, W, 100);
-}
 
 // ================================================================ icons, 18x18
 

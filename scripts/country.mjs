@@ -1,12 +1,10 @@
 // The Country stage, drawn with pixels half the size of the other stages: 288x416 for the same screen.
 // Everything has its own spot, so a finished country never piles up. From the top: the mountains, the
 // farms, the bullet train, two rows of industry, then the capital with the theme park and the town.
-// The game's buttons cover the top corners, tall phones hide 16 pixels on each side, wide ones the first 50 rows.
 import { GOLD, looks, OUT } from './city.mjs';
+import { BLEED, grow, H, scene, W, wide } from './fine.mjs';
 import { Px } from './px.mjs';
 
-export const W = 288, H = 416;
-const scene = () => new Px(W, H);
 const STONE = { hi: '#c9c4cf', a: '#9d98a8', lo: '#6f6a7c', dk: '#565163' };
 
 /** 1 on the shore, less inland. A rounded box, so the corners of the island are usable. */
@@ -35,9 +33,9 @@ const peak = (p, x, y, r, h, snow = 0.34) => {
 const riverAt = (y) => 146 + Math.sin(y / 11) * 5;
 
 export function land() {
-  const p = scene();
-  p.bands(0, 0, W, H, ['#3f9fd0', '#3a96c8', '#358dc0', '#2f84b8']);
-  for (let i = 0; i < 80; i++) { const x = (i * 53) % W, y = (i * 97) % H; if (coast(x + 4, y) > 1.12) p.rect(x, y, 7, 1, '#7cc8e6').rect(x + 2, y + 1, 3, 1, '#7cc8e6'); }
+  const p = wide(), L = -BLEED, R = W + BLEED;
+  p.bands(L, 0, R - L, H, ['#3f9fd0', '#3a96c8', '#358dc0', '#2f84b8']);
+  for (let i = 0; i < 100; i++) { const x = L + ((i * 53) % (R - L)), y = (i * 97) % H; if (coast(x + 4, y) > 1.12) p.rect(x, y, 7, 1, '#7cc8e6').rect(x + 2, y + 1, 3, 1, '#7cc8e6'); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = coast(x, y);
     if (k < 1) p.set(x, y, k > 0.972 ? '#f3dfa8' : k > 0.94 ? '#ecd498' : k > 0.93 ? '#67a858' : mix(x, y) % 23 === 0 ? '#8fce7a' : '#7bbf68');
@@ -104,20 +102,6 @@ export function industry(i, tier) {
   return tier ? p.oval(x + 26, y - 24, 2, 1, '#ffffffcc').oval(x + 29, y - 28, 3, 1.5, '#ffffff88') : p;
 }
 
-/** Enlarges a sprite by 3/2 without blocky edges (Scale3x, then every second pixel). */
-const grow = (o) => {
-  const t = new Px(o.w * 3, o.h * 3), eq = (a, b) => a === b;
-  for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) {
-    const g = (i, j) => o.get(x + i, y + j), e = g(0, 0), b = g(0, -1), d = g(-1, 0), f = g(1, 0), h = g(0, 1), odd = !eq(b, h) && !eq(d, f);
-    const out = [odd && eq(d, b) ? d : e, odd && ((eq(d, b) && !eq(e, g(1, -1))) || (eq(b, f) && !eq(e, g(-1, -1)))) ? b : e, odd && eq(b, f) ? f : e,
-      odd && ((eq(d, b) && !eq(e, g(-1, 1))) || (eq(d, h) && !eq(e, g(-1, -1)))) ? d : e, e, odd && ((eq(b, f) && !eq(e, g(1, 1))) || (eq(h, f) && !eq(e, g(1, -1)))) ? f : e,
-      odd && eq(d, h) ? d : e, odd && ((eq(d, h) && !eq(e, g(1, 1))) || (eq(h, f) && !eq(e, g(-1, 1)))) ? h : e, odd && eq(h, f) ? f : e];
-    out.forEach((c, k) => t.set(x * 3 + (k % 3), y * 3 + Math.floor(k / 3), c));
-  }
-  const r = new Px((o.w * 3) >> 1, (o.h * 3) >> 1);
-  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) r.set(x, y, t.get(x * 2, y * 2));
-  return r;
-};
 export const carved = (face) => { const o = new Px(face.w, face.h); face.d.forEach((c, i) => { if (!c) return; const n = parseInt(c.slice(1, 7), 16), l = ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10; o.d[i] = l > 200 ? '#e4dfe8' : l > 150 ? STONE.hi : l > 95 ? STONE.a : l > 45 ? STONE.lo : '#4a4658'; }); return o; };
 
 export const things = (face) => ({

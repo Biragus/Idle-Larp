@@ -1,5 +1,4 @@
-// The City stage: sky, districts, one building per company, and everything you can buy.
-// Scene is 144x208. Back row runs down behind the companies, companies on y 150, road 152-162, water from 184.
+// Pieces of the City stage in big pixels, on a 144x208 scene, and its icons. downtown.mjs smooths them and lays out the stage.
 import { Px } from './px.mjs';
 
 const W = 144, H = 208;
@@ -15,25 +14,6 @@ const tower = (p, x, base, w, h, c, hi, lo, lit = '#ffe9a3', dark = '#2f3a5a') =
   p.rect(x, base - h, w, h, c).rect(x, base - h, 1, h, hi).rect(x + w - 2, base - h, 2, h, lo).rect(x, base - h, w, 1, hi);
   windows(p, x + 2, base - h + 3, w - 4, h - 4, dark, lit, x);
 };
-
-export function sky() {
-  const p = scene();
-  p.bands(0, 0, W, 118, ['#3f6fc4', '#5a94d8', '#84b9e6', '#b9dcee', '#ffe3b8']);
-  p.oval(118, 98, 10, 10, '#fff3c4');
-  for (const [x, y, s] of [[20, 44, 1], [74, 28, 1.2], [124, 62, 0.9], [44, 70, 0.8]]) p.oval(x, y, 10 * s, 2, '#ffffff').oval(x + 5 * s, y - 2, 6 * s, 3, '#ffffff').oval(x - 4 * s, y - 1, 4 * s, 2, '#e9f4fb');
-  // hills
-  for (let x = 0; x < W; x++) p.rect(x, 112 - Math.round(Math.sin(x / 17) * 4 + Math.sin(x / 7) * 1.5), 1, 24, '#6fa889').rect(x, 118 - Math.round(Math.sin(x / 11 + 2) * 3), 1, 20, '#5a9474');
-  // the plain, with the few houses that were here first
-  p.bands(0, 124, W, 28, ['#6fae62', '#62a058']).dots(0, 124, W, 28, '#7fbd6e', 7);
-  for (const [x, c] of [[8, '#e07a5f'], [30, '#5fb7a5'], [104, '#d9a441'], [126, '#c9545a']]) p.rect(x, 136, 10, 8, '#f4efe4').poly([[x - 2, 136], [x + 5, 130], [x + 11, 136]], c).rect(x + 4, 139, 3, 5, '#7a4a35').rect(x + 1, 138, 2, 2, '#5f8ad0');
-  for (const x of [22, 46, 52, 92, 98, 118, 140]) p.rect(x, 140, 2, 6, '#7a4a35').oval(x + 1, 137, 4, 4, '#3f8a56').oval(x, 136, 2, 2, '#58a86c');
-  // pavement, road, promenade, water
-  p.rect(0, 150, W, 2, '#d8d2c8').rect(0, 152, W, 11, '#4a4654').rect(0, 152, W, 1, '#35323e').rect(0, 163, W, 21, '#cfc6b8').rect(0, 163, W, 1, '#efe8da').rect(0, 166, W, 1, '#bdb3a4');
-  for (let x = 3; x < W; x += 12) p.rect(x, 157, 6, 1, '#ffe9a3').rect(x, 166, 1, 16, '#bdb3a4');
-  p.rect(0, 182, W, 2, '#8a8078').bands(0, 184, W, 24, ['#3f9fd0', '#2f86bc', '#2570a6']);
-  for (const [x, y, w] of [[8, 188, 12], [60, 190, 9], [92, 187, 14], [30, 198, 16], [112, 202, 12], [70, 204, 10], [4, 205, 8]]) p.rect(x, y, w, 1, '#a8e0f0');
-  return p;
-}
 
 // ---------------------------------------------------------------- districts
 
@@ -79,10 +59,6 @@ export function statue(outfit) {
   if (outfit === 3) p.poly([[68, 74], [78, 74], [73, 90]], d).rect(72, 75, 2, 11, h).rect(73, 94, 1, 1, OUT).rect(73, 99, 1, 1, OUT).rect(77, 82, 3, 1, h);
   return p.outline(OUT);
 }
-
-// ---------------------------------------------------------------- companies: 12 wide, taller at level 25
-
-const SLOT = [0, 12, 24, 36, 48, 85, 97, 109, 121, 132];
 export const looks = [
   ['#c9545a', '#e8888a', '#96363f', (p, x, y) => p.rect(x + 3, y - 4, 6, 1, '#c9cfdb').rect(x + 1, y - 6, 2, 5, '#26222f').rect(x + 9, y - 6, 2, 5, '#26222f')],
   ['#b98a58', '#dcb27f', '#8a6238', (p, x, y) => p.rect(x + 2, y - 4, 5, 4, '#e4b67a').rect(x + 4, y - 4, 1, 4, '#8a5a30').rect(x + 6, y - 7, 4, 3, '#e4b67a')],
@@ -103,11 +79,6 @@ export function building(p, i, x, base, h, tall) {
   p.rect(x + 4, base - 4, 3, 4, OUT);
   if (tall) p.rect(x, base - 16, 11, 1, lo);
   roof(p, x, y);
-}
-export function company(i, tier) {
-  const p = scene();
-  building(p, i, SLOT[i], 150, (tier ? 29 : 15) + ((i * 5) % 7), tier);
-  return p.outline(OUT);
 }
 export const companyIcon = (i) => { const p = new Px(18, 18); building(p, i, 3, 17, i === 8 || i === 3 || i === 5 ? 6 : 8); p.rect(7, 13, 3, 4, OUT); return p.outline(OUT); };
 

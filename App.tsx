@@ -3,7 +3,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HUSTLES, ITEMS, STAGES } from './src/game/data.ts';
 import { buyHouse, buyItem, buyLevels, buyTool, cloutGain, CLOUT_BONUS, getExposed, isComplete, stageNow, type GameState } from './src/game/logic.ts';
@@ -82,6 +82,7 @@ function Game() {
 }
 
 export default function App() {
+  const { height } = useWindowDimensions();
   const [fonts, fontError] = useFonts({ Jersey15_400Regular });
   const ready = useReady();
   useEffect(() => { start(); return run(); }, []);
@@ -91,7 +92,7 @@ export default function App() {
     <SafeAreaProvider style={{ backgroundColor: C.ink }}>
       <StatusBar style="light" />
       {/* Phone-shaped even in a wide browser window */}
-      <View style={{ flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' }}>{show && <Game />}</View>
+      <View style={{ flex: 1, width: '100%', maxWidth: Math.max(520, height * 0.62), alignSelf: 'center' }}>{show && <Game />}</View>
     </SafeAreaProvider>
   );
 }
