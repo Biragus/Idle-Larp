@@ -22,6 +22,8 @@ npm run build:web  # dist/idle-larp.html, one playable file
 - `src/ui/`: screens. `Scene.tsx` stacks the sprites.
 - `scripts/art.mjs`: the art, drawn in code.
 
+Code shrinking is turned off for Android release builds (`expo-build-properties` in `app.json`). With it on, it strips `WorkDatabase_Impl`, which the AdMob library needs, and the app crashes before it opens.
+
 Before a store release: pick your own `bundleIdentifier` and `package` in `app.json`, then build with `npx eas-cli@latest build`.
 
 ## Turning on real ads
