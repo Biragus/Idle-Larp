@@ -83,7 +83,7 @@ export function statue(outfit) {
 // ---------------------------------------------------------------- companies: 12 wide, taller at level 25
 
 const SLOT = [0, 12, 24, 36, 48, 85, 97, 109, 121, 132];
-const looks = [
+export const looks = [
   ['#c9545a', '#e8888a', '#96363f', (p, x, y) => p.rect(x + 3, y - 4, 6, 1, '#c9cfdb').rect(x + 1, y - 6, 2, 5, '#26222f').rect(x + 9, y - 6, 2, 5, '#26222f')],
   ['#b98a58', '#dcb27f', '#8a6238', (p, x, y) => p.rect(x + 2, y - 4, 5, 4, '#e4b67a').rect(x + 4, y - 4, 1, 4, '#8a5a30').rect(x + 6, y - 7, 4, 3, '#e4b67a')],
   ['#d84a5a', '#ff8a90', '#9c2f40', (p, x, y) => p.rect(x + 1, y - 6, 9, 6, '#7a5fd0').rect(x + 2, y - 5, 7, 4, '#a6e27a').set(x + 4, y - 4, OUT).set(x + 7, y - 4, OUT).rect(x + 4, y - 2, 4, 1, OUT)],

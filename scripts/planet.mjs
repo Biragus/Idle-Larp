@@ -1,6 +1,7 @@
-// The Country and World stages. Scene is 144x208; with a menu open only y 80-170 shows,
+// The World stage, and the icons for Country and World. Scene is 144x208; with a menu open only y 80-170 shows,
 // and tall phones hide 8 pixels on each side.
 import { building, GOLD, OUT, small } from './city.mjs';
+import { carved } from './country.mjs';
 import { Px } from './px.mjs';
 
 const W = 144, H = 208, scene = () => new Px(W, H);
@@ -8,100 +9,10 @@ const wobble = (q, a, b, c) => Math.sin(q * 3 + a) * 0.05 + Math.sin(q * 5 + b) 
 const dist = (x, y, cx, cy, rx, ry, seed) => { const dx = (x - cx) / rx, dy = (y - cy) / ry; return Math.hypot(dx, dy) - wobble(Math.atan2(dy, dx), seed, seed * 2, seed * 3); };
 const STONE = { hi: '#c9c4cf', a: '#9d98a8', lo: '#6f6a7c' };
 
-// ================================================================ COUNTRY
-
-const coast = (x, y) => dist(x, y, 72, 110, 61, 78, 1);
-const pine = (p, x, y) => p.poly([[x, y - 7], [x - 3, y], [x + 3, y]], '#2f7a4e').rect(x, y - 6, 1, 4, '#4fa868').rect(x, y, 1, 2, '#6d4a34');
-const peak = (p, x, y, r, h) => p.poly([[x, y - h], [x - r, y], [x + r, y]], STONE.a).poly([[x, y - h], [x + 1, y], [x + r, y]], STONE.lo).poly([[x, y - h], [x - r * 0.32, y - h * 0.66], [x, y - h * 0.58], [x + r * 0.32, y - h * 0.66]], '#ffffff');
 const hut = (p, x, y, c) => p.rect(x, y - 4, 6, 4, '#f4efe4').poly([[x - 1, y - 4], [x + 2.5, y - 8], [x + 6, y - 4]], c).rect(x + 2, y - 3, 2, 3, '#7a4a35');
 
-export function land() {
-  const p = scene();
-  p.bands(0, 0, W, H, ['#3f9fd0', '#3a96c8', '#358dc0', '#2f84b8']);
-  for (let i = 0; i < 26; i++) { const x = (i * 53) % W, y = (i * 37) % H; if (coast(x, y) > 1.12) p.rect(x, y, 7, 1, '#7cc8e6').rect(x + 2, y + 1, 3, 1, '#7cc8e6'); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const k = coast(x, y);
-    if (k < 1) p.set(x, y, k > 0.955 ? '#f3dfa8' : k > 0.94 ? '#d9c184' : (x * 7 + y * 13) % 11 === 0 ? '#8fce7a' : '#7bbf68');
-    else if (k < 1.05) p.set(x, y, '#8fdcee');
-  }
-  // a drier south-east
-  for (let y = 126; y < 180; y++) for (let x = 84; x < 140; x++) if (coast(x, y) < 0.94) { const k = dist(x, y, 122, 150, 34, 26, 4); if (k < 0.9 || (k < 1 && (x + y) % 2)) p.set(x, y, (x * 5 + y * 3) % 13 === 0 ? '#f0d088' : '#e2bf74'); }
-  // mountains, then the river out of them
-  for (const [x, y, r, h] of [[48, 62, 11, 18], [96, 60, 12, 20], [60, 66, 10, 14], [84, 66, 11, 16], [72, 60, 14, 26]]) peak(p, x, y, r, h);
-  let x = 72; for (let y = 66; y < 192; y++) { x += Math.sin(y / 9) * 0.9; if (coast(x, y) < 1) p.rect(x, y, 3, 1, '#4fb0dc').set(x, y, '#a8e0f0'); }
-  for (const [a, b] of [[26, 74], [32, 70], [20, 100], [38, 76], [118, 76], [112, 72], [124, 82], [50, 124], [86, 122], [40, 156], [58, 172], [66, 156]]) pine(p, a, b);
-  hut(p, 30, 98, '#e07a5f'); hut(p, 104, 98, '#5b6bd8'); hut(p, 52, 146, '#d9a441'); hut(p, 98, 160, '#c9545a');
-  return p;
-}
-
-export const countryPlaces = {
-  farmbelt() {
-    const p = scene(), field = (x, y, w, h, a, b) => { for (let j = 0; j < h; j++) p.rect(x + (j >> 2), y + j, w, 1, j % 3 ? a : b); };
-    field(20, 118, 24, 8, '#e9c84a', '#c9a030'); field(46, 118, 20, 8, '#5fa84e', '#4a8c3e'); field(80, 118, 22, 8, '#e98a4a', '#c96f30'); field(106, 118, 22, 8, '#e9c84a', '#c9a030');
-    field(24, 142, 22, 8, '#b98bd8', '#9a6cc0'); field(82, 94, 14, 6, '#5fa84e', '#4a8c3e'); field(46, 94, 13, 6, '#e9c84a', '#c9a030');
-    p.rect(66, 112, 7, 8, '#c9545a').poly([[65, 112], [69, 107], [73, 112]], '#f4efe4').rect(68, 116, 3, 4, '#f4efe4').rect(74, 108, 4, 12, '#d8dde8').oval(75.5, 108, 2, 2, '#aab2c4');
-    return p.outline(OUT);
-  },
-  capital() {
-    const p = scene();
-    for (const [x, w, h, c, d] of [[50, 6, 17, '#7a6fc0', '#5a4f9c'], [57, 5, 12, '#5f7fb8', '#48639a'], [84, 6, 20, '#5f7fb8', '#48639a'], [79, 5, 13, '#5fa0b0', '#467f90']]) { p.rect(x, 164 - h, w, h, c).rect(x + w - 2, 164 - h, 2, h, d); for (let y = 166 - h; y < 161; y += 3) p.set(x + 1, y, '#ffe9a3').set(x + 3, y, '#ffe9a3'); }
-    p.rect(59, 154, 22, 10, '#fff6e6').rect(59, 163, 22, 2, '#c9bfa6').oval(70, 151, 7, 7, GOLD.a).rect(62, 152, 17, 3, '#fff6e6').oval(68, 148, 2, 2, GOLD.h).rect(70, 139, 1, 6, GOLD.d).rect(71, 139, 5, 3, '#ff6fae');
-    for (let x = 61; x < 80; x += 4) p.rect(x, 156, 2, 7, '#c9bfa6');
-    return p.outline(OUT);
-  },
-  country() { // name goes on the ribbon
-    const p = scene();
-    p.poly([[30, 183], [42, 183], [42, 195], [30, 195], [35, 189]], '#a83f4a').poly([[102, 183], [114, 183], [109, 189], [114, 195], [102, 195]], '#a83f4a').rect(38, 180, 68, 13, '#e8505f').rect(38, 180, 68, 1, '#ff8a90').rect(38, 192, 68, 1, '#a83f4a');
-    return p.outline(OUT);
-  },
-};
-
-const SITES = [[24, 94], [58, 92], [98, 94], [16, 117], [44, 117], [80, 117], [108, 117], [24, 141], [58, 139], [94, 141]];
-/** An industrial complex: a works with a chimney, which gets a tower beside it at level 25. */
-export function industry(i, tier) {
-  const p = scene(), [x, y] = SITES[i];
-  p.rect(x + 11, y - 13, 3, 13, '#8a94a8').rect(x + 11, y - 13, 1, 13, '#c4d2e6').rect(x + 11, y - 11, 3, 1, '#ff6b5e');
-  if (tier) building(p, i, x + 13, y, 15 + (i % 3) * 2, 0);
-  building(p, i, x, y, 8, 0);
-  p.outline(OUT);
-  return p.oval(x + 13, y - 17, 2, 1, '#ffffffcc').oval(x + 16, y - 20, 2, 1, '#ffffff88');
-}
-
-const stone = (face) => { const o = new Px(face.w, face.h), light = (c) => { const n = parseInt(c.slice(1, 7), 16); return ((n >> 16) * 3 + ((n >> 8) & 255) * 6 + (n & 255)) / 10; }; face.d.forEach((c, i) => { if (c) { const l = light(c); o.d[i] = l > 200 ? '#e4dfe8' : l > 150 ? STONE.hi : l > 95 ? STONE.a : l > 45 ? STONE.lo : '#4a4658'; } }); return o; };
-
-export const countryThings = (face) => ({
-  interns() {
-    const p = scene();
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++) { const x = 90 + i * 5 + r, y = 168 + r * 4 - 1; if (coast(x, y + 3) < 0.97) p.rect(x, y, 2, 1, '#eeb48e').rect(x, y + 1, 2, 2, i % 3 ? '#5b6bd8' : '#ff6fae'); }
-    return p.outline(OUT);
-  },
-  money() {
-    const p = scene();
-    p.poly([[14, 8], [58, 4], [58, 27], [14, 31]], '#8fd08a').poly([[17, 11], [55, 8], [55, 24], [17, 28]], '#6fbf6a').oval(36, 17, 10, 11, '#d6f5c9').stamp(small(face), 29, 10).text('$', 19, 16, '#2f6a3a').text('$', 49, 13, '#2f6a3a');
-    return p.outline(OUT);
-  },
-  highways() {
-    const p = scene(), road = (...pts) => { for (let k = 0; k + 1 < pts.length; k++) p.line(...pts[k], ...pts[k + 1], '#4a4654', 4); for (let k = 0; k + 1 < pts.length; k++) { const [a, b] = pts[k], [c, d] = pts[k + 1], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let q = 1; q < n; q += 5) p.rect(a + ((c - a) * q) / n + 1, b + ((d - b) * q) / n + 1, 2, 1, '#ffe9a3'); } };
-    road([16, 96], [126, 96]); road([14, 120], [130, 120]); road([20, 144], [122, 144]); road([40, 96], [40, 144]); road([76, 96], [76, 144], [76, 168]); road([104, 96], [104, 144]);
-    p.ring(77, 121, 6, 3, '#4a4654').ring(41, 121, 5, 3, '#4a4654');
-    return p;
-  },
-  crops() {
-    const p = scene();
-    p.oval(122, 130, 9, 7, '#e9c84a').ring(122, 130, 6, 1, '#a8842a').text('$', 119, 127, '#a8842a');
-    return p.outline('#c9a030');
-  },
-  town() {
-    const p = scene();
-    for (const [x, y, c] of [[92, 156, '#ff6fae'], [101, 153, '#5fd0ff'], [110, 156, '#ffd84a'], [119, 153, '#ff6fae'], [97, 150, '#8df07c'], [113, 149, '#e07a5f']]) hut(p, x, y, c);
-    p.rect(106, 140, 4, 14, '#fff6e6').poly([[105, 140], [108, 134], [111, 140]], '#5b6bd8').rect(94, 164, 2, 4, '#6d4a34').rect(121, 164, 2, 4, '#6d4a34').rect(88, 157, 42, 8, '#2f7a56').rect(88, 157, 42, 1, '#6fc49a');
-    return p.outline(OUT);
-  },
-  anthem() {
-    const p = scene();
-    for (const [x, y] of [[13, 110], [126, 110], [68, 86]]) { p.rect(x + 1, y - 12, 2, 14, '#6d6880').rect(x - 1, y - 20, 6, 9, '#26222f').oval(x + 1.5, y - 18, 1, 1, '#ff8ac6').oval(x + 1.5, y - 14, 2, 2, '#ff8ac6').set(x + 1, y - 14, '#ffffff'); }
-    return p.outline(OUT);
-  },
+/** Bigger, simpler versions of a few Country things, only for their 18-pixel icons. The scene is in country.mjs. */
+const forIcons = () => ({
   train() {
     const p = scene();
     p.rect(11, 131, 122, 2, '#d8dde8').rect(11, 133, 122, 1, '#8a94a8');
@@ -116,37 +27,13 @@ export const countryThings = (face) => ({
     for (const [x, h, c] of [[25, 17, '#5b6bd8'], [46, 17, '#5b6bd8'], [31, 22, '#ff6fae'], [40, 22, '#ff6fae'], [35, 27, '#ffd84a']]) p.rect(x, 170 - h, 5, h, '#ffe6f0').rect(x + 3, 170 - h, 2, h, '#f0b0cc').poly([[x - 1, 170 - h], [x + 2, 162 - h], [x + 5, 170 - h]], c).rect(x + 2, 174 - h, 1, 2, '#5a4f9c');
     p.rect(35, 164, 5, 6, '#7a4a35');
     p.outline(OUT);
-    for (let k = 0; k < 24; k++) { const y = 176 - Math.round(Math.abs(Math.sin(k / 4)) * 5); if (coast(26 + k, 176) < 0.99) p.rect(26 + k, y, 1, 2, '#e8505f'); }
+    for (let k = 0; k < 24; k++) { const y = 176 - Math.round(Math.abs(Math.sin(k / 4)) * 5); p.rect(26 + k, y, 1, 2, '#e8505f'); }
     return p;
-  },
-  flag() {
-    const p = scene();
-    p.rect(110, 12, 2, 58, '#d8dde8').oval(110.5, 11, 2, 2, GOLD.a);
-    for (let x = 0; x < 30; x++) { const w = Math.round(Math.sin(x / 5) * 1.6); p.rect(112 + x, 14 + w, 1, 8, '#ff6fae').rect(112 + x, 22 + w, 1, 8, '#ffffff').rect(112 + x, 30 + w, 1, 7, '#5fd0ff'); }
-    p.stamp(small(face), 118, 17);
-    return p.outline(OUT);
-  },
-  weather() {
-    const p = scene();
-    p.oval(132, 176, 11, 4, '#6d7a94').oval(128, 173, 6, 4, '#8a98b4').oval(136, 172, 5, 4, '#7d8aa6').outline(OUT);
-    for (let i = 0; i < 9; i++) p.rect(123 + i * 2.4, 182 + (i * 5) % 7, 1, 4, '#a8e0f0');
-    return p.line(131, 181, 128, 188, '#ffd84a').line(128, 188, 132, 188, '#ffd84a').line(132, 188, 129, 195, '#ffd84a');
-  },
-  ringwall() {
-    const p = scene();
-    for (let k = 0; k < 46; k++) { const q = (k / 46) * Math.PI * 2, r = 0.99 + wobble(q, 1, 2, 3), x = 72 + Math.cos(q) * 61 * r, y = 110 + Math.sin(q) * 78 * r; p.ring(x, y, 2.4, 1.2, k % 2 ? '#fff8e0' : '#ffe08a'); }
-    return p.outline('#8a6224');
   },
   volcano() {
     const p = scene();
     p.poly([[31, 48], [39, 48], [50, 72], [19, 72]], '#7a4a48').poly([[36, 48], [39, 48], [50, 72], [38, 72]], '#5a3438').rect(31, 47, 9, 2, '#ff8a3d').line(34, 49, 31, 62, '#ff8a3d', 2).line(37, 49, 40, 58, '#ffd84a', 1).rect(24, 66, 9, 1, '#ff6fae').rect(24, 64, 1, 5, GOLD.a).rect(32, 64, 1, 5, GOLD.a).outline(OUT);
     return p.oval(35, 41, 4, 3, '#6d6880').oval(39, 36, 5, 3, '#8a859c').oval(33, 33, 3, 2, '#a8a3b8').rect(30, 43, 1, 2, '#ff8a3d').rect(42, 44, 1, 2, '#ffd84a');
-  },
-  mount() {
-    const p = scene();
-    p.poly([[54, 70], [58, 42], [66, 31], [82, 31], [89, 44], [94, 70]], STONE.a).poly([[84, 34], [89, 44], [94, 70], [84, 70]], STONE.lo).stamp(stone(face), 59, 34);
-    for (let x = 56; x < 93; x += 3) p.rect(x, 66 + ((x * 5) % 4), 3, 4, x % 2 ? STONE.lo : '#847f90');
-    return p.outline(OUT);
   },
   launchpad() {
     const p = scene();
@@ -154,13 +41,6 @@ export const countryThings = (face) => ({
     return p.outline(OUT);
   },
 });
-
-/** Little boats, so the map is never still. */
-export function boats(f) {
-  const p = scene();
-  for (const [x, y, c] of [[16, 178, '#ff6b5e'], [92, 12, '#ffd84a'], [128, 58, '#8df07c'], [70, 200, '#ff8ac6']]) p.rect(x, y + 3 + f, 9, 2, '#f4efe4').rect(x + 1, y + 5 + f, 7, 1, '#a87345').rect(x + 4, y - 3 + f, 1, 6, '#7a5236').poly([[x + 5, y - 3 + f], [x + 9, y + 2 + f], [x + 5, y + 2 + f]], c);
-  return p.outline(OUT);
-}
 
 // ================================================================ WORLD
 
@@ -310,7 +190,7 @@ export const worldThings = (face) => ({
   },
   moon() {
     const p = scene();
-    p.oval(112, 34, 19, 19, '#e9e4f0').oval(115, 37, 15, 15, '#d0cadb').oval(109, 31, 14, 14, '#e9e4f0').stamp(stone(face), 98, 18);
+    p.oval(112, 34, 19, 19, '#e9e4f0').oval(115, 37, 15, 15, '#d0cadb').oval(109, 31, 14, 14, '#e9e4f0').stamp(carved(face), 98, 18);
     for (let y = 14; y < 56; y++) for (let x = 90; x < 134; x++) if (Math.hypot(x - 112, y - 34) > 19.4) p.set(x, y, null);
     return p.outline(OUT);
   },
@@ -319,7 +199,6 @@ export { lit as cityLights };
 
 /** The world picture used in menus: planet plus whatever you own of it so far. */
 export const worldThumb = (id) => { const p = space().stamp(planet(), 0, 0); if (id !== 'world') p.stamp(worldPlaces.seas(), 0, 0); if (id === 'orbit') p.stamp(worldPlaces.orbit(), 0, 0).stamp(empire(0, 1), 0, 0).stamp(empire(8, 1), 0, 0); return p; };
-export const countryThumb = (id) => { const p = land(); if (id !== 'country') p.stamp(countryPlaces.farmbelt(), 0, 0); if (id === 'capital') p.stamp(countryPlaces.capital(), 0, 0); return p; };
 
 // ================================================================ icons, 18x18
 
@@ -330,7 +209,7 @@ export { empireIcon, industryIcon };
 /** Icons cut from the full-size sprites: [things, name, x, y, size]; bigger cuts are halved. */
 export const cut = (p, x, y, w) => { const c = p.crop(x, y, w, w); if (w <= 18) return c; const k = w / 18, o = new Px(18, 18); for (let j = 0; j < 18; j++) for (let i = 0; i < 18; i++) o.set(i, j, c.get(Math.floor((i + 0.5) * k), Math.floor((j + 0.5) * k))); return o; };
 export function icons(face) {
-  const c = countryThings(face), w = worldThings(face), own = (draw) => { const p = new Px(18, 18); draw(p); return p.outline(OUT); };
+  const c = forIcons(), w = worldThings(face), own = (draw) => { const p = new Px(18, 18); draw(p); return p.outline(OUT); };
   return {
     country: own((p) => p.oval(9, 10, 7, 6, '#7bbf68').oval(6, 12, 3, 2, '#e2bf74').poly([[9, 8], [6, 12], [12, 12]], STONE.a).rect(11, 1, 1, 9, '#d8dde8').rect(12, 1, 5, 4, '#ff6fae')),
     industries: own((p) => p.rect(1, 10, 16, 7, '#8fa0ba').rect(1, 10, 16, 1, '#c4d2e6').rect(2, 3, 3, 7, '#8a94a8').rect(7, 5, 3, 5, '#8a94a8').rect(2, 5, 3, 1, '#ff6b5e').rect(7, 7, 3, 1, '#ff6b5e').rect(12, 6, 5, 4, '#e8606a').rect(3, 12, 3, 3, '#fff0b0').rect(8, 12, 3, 3, '#fff0b0').rect(13, 12, 3, 5, OUT)),
@@ -341,10 +220,11 @@ export function icons(face) {
     highways: own((p) => p.poly([[6, 1], [11, 1], [17, 17], [1, 17]], '#4a4654').rect(8, 3, 2, 2, '#ffe9a3').rect(8, 7, 2, 3, '#ffe9a3').rect(8, 12, 2, 4, '#ffe9a3')),
     crops: own((p) => p.rect(1, 1, 16, 16, '#e9c84a').ring(9, 9, 7, 1, '#a8842a').ring(9, 9, 5, 1, '#a8842a').text('$', 7, 7, '#a8842a')),
     town: own((p) => { hut(p, 2, 10, '#ff6fae'); hut(p, 10, 10, '#5fd0ff'); p.rect(1, 12, 16, 5, '#2f7a56').rect(3, 14, 12, 1, '#ffffff'); }),
-    anthem: cut(c.anthem(), 60, 65, 18), train: cut(c.train(), 42, 120, 18), larpland: cut(c.larpland(), 21, 134, 36), flag: cut(c.flag(), 107, 8, 36),
+    anthem: own((p) => p.rect(8, 6, 2, 11, '#d8dde8').rect(6, 16, 6, 1, '#aab2c4').poly([[2, 1], [7, 4], [7, 6], [2, 9]], '#ff6fae').poly([[15, 1], [10, 4], [10, 6], [15, 9]], '#ff6fae').rect(1, 1, 1, 9, '#ffc0de').rect(16, 1, 1, 9, '#ffc0de').rect(8, 3, 2, 5, '#6d6880')), train: cut(c.train(), 42, 120, 18), larpland: cut(c.larpland(), 21, 134, 36),
+    flag: own((p) => p.rect(2, 1, 1, 16, '#d8dde8').rect(3, 1, 14, 4, '#ff6fae').rect(3, 5, 14, 4, '#ffffff').rect(3, 9, 14, 3, '#5fd0ff').rect(8, 3, 6, 2, '#4a2c22').rect(8, 5, 5, 5, '#eeb48e').rect(7, 6, 5, 1, OUT)),
     weather: own((p) => p.oval(9, 7, 7, 3, '#6d7a94').oval(6, 5, 4, 3, '#8a98b4').oval(12, 5, 3, 3, '#7d8aa6').rect(4, 12, 1, 4, '#5fd0ff').rect(13, 12, 1, 4, '#5fd0ff').line(9, 11, 7, 14, '#ffd84a').line(7, 14, 11, 14, '#ffd84a').line(11, 14, 9, 17, '#ffd84a')),
-    ringwall: own((p) => p.ring(5, 6, 4, 2, '#fff8e0').ring(13, 6, 4, 2, '#ffe08a').rect(4, 10, 2, 6, '#6d6880').rect(12, 10, 2, 6, '#6d6880').rect(1, 15, 16, 2, '#f3dfa8')),
-    volcano: cut(c.volcano(), 17, 38, 36), mount: cut(c.mount(), 54, 30, 40), launchpad: cut(c.launchpad(), 102, 46, 36),
+    ringwall: own((p) => p.rect(1, 15, 16, 2, '#f3dfa8').rect(8, 12, 2, 4, '#6d6880').rect(6, 15, 6, 1, '#6d6880').ring(9, 7, 6, 1, '#ffb8dc').ring(9, 7, 5, 2, '#ffffff')),
+    volcano: cut(c.volcano(), 17, 38, 36), mount: own((p) => p.poly([[1, 17], [5, 4], [8, 1], [12, 1], [14, 5], [17, 17]], STONE.a).poly([[13, 4], [17, 17], [13, 17]], STONE.lo).rect(6, 1, 6, 2, '#ffffff').rect(5, 6, 8, 2, '#4a4658').rect(6, 8, 7, 5, STONE.hi).rect(5, 8, 1, 2, STONE.hi).rect(6, 11, 3, 1, STONE.lo)), launchpad: cut(c.launchpad(), 102, 46, 36),
     satellites: cut(w.satellites(), 13, 78, 18), alienboard: cut(w.alienboard(), 17, 30, 36),
     smile: own((p) => { p.oval(9, 9, 7, 7, '#3a9ad4').oval(5, 6, 2, 2, '#5fae58').oval(13, 6, 2, 2, '#5fae58'); for (let x = 4; x <= 14; x++) p.rect(x, 10 + Math.round(3 * (1 - ((x - 9) / 5) ** 2)), 1, 2, '#ffffff'); }),
     aurora: own((p) => { for (let x = 1; x < 17; x++) { const y = 5 + Math.round(Math.sin(x / 2.5) * 2); p.rect(x, y, 1, 3, '#ff8ac6').rect(x, y + 3, 1, 3, '#5fd0ff').rect(x, y + 6, 1, 4, '#8df07c'); } }),

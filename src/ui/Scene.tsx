@@ -66,9 +66,8 @@ function cityLayers(s: GameState, frame: 0 | 1): ArtName[] {
 function countryLayers(s: GameState, frame: 0 | 1): ArtName[] {
   const { own, place, works } = owned(s);
   return [
-    'land', ...place('farmbelt'), ...own('highways', 'crops', 'flag', 'volcano', 'ringwall', 'mount', 'launchpad', 'train'),
-    ...works(2, 'industry'),
-    ...place('capital'), ...own('anthem', 'larpland', 'town', 'interns', 'weather', 'money'),
+    'land', ...own('highways'), ...place('farmbelt'), ...own('crops', 'ringwall', 'volcano', 'flag', 'mount', 'launchpad', 'money', 'train'),
+    ...works(2, 'industry'), ...own('anthem'), ...place('capital'), ...own('larpland', 'town', 'interns', 'weather'),
     `boats_${frame}`, ...place('country'),
   ];
 }
@@ -110,7 +109,7 @@ type SignAt = { id: string; box: [x: number, y: number, w: number, h: number]; s
 const SIGNS: SignAt[][] = [
   [],
   [{ id: 'city', box: [10, 166, 39, 11], size: 8 }],
-  [{ id: 'country', box: [39, 181, 66, 11], size: 11 }, { id: 'town', box: [89, 157, 40, 8], size: 7 }],
+  [{ id: 'country', box: [45, 190, 54, 10], size: 9 }, { id: 'town', box: [94.5, 177.5, 34, 6], size: 5.5 }],
   [{ id: 'world', box: [32, 187, 80, 11], size: 11 }],
   [{ id: 'galaxy', box: [32, 187, 80, 11], size: 11 }],
   [{ id: 'universe', box: [32, 187, 80, 11], size: 11 }],

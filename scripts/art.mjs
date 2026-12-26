@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import * as city from './city.mjs';
 import * as cosmos from './cosmos.mjs';
+import * as country from './country.mjs';
 import * as planet from './planet.mjs';
 import { mini, portraits } from './portraits.mjs';
 import { Px } from './px.mjs';
@@ -16,7 +17,9 @@ const names = [];
 const boxes = {};
 const save = (name, p, s = S, opaque) => {
   // Scene layers are stored trimmed, with their position, so phones never blend empty pixels.
-  if (p.w === W && p.h === H) { boxes[name] = p.bounds(); p = p.crop(...boxes[name]); }
+  // Half-size pixels (twice the scene size) are placed in the same units.
+  const fine = p.w / W;
+  if ((fine === 1 || fine === 2) && p.h === H * fine) { const b = p.bounds(); boxes[name] = b.map((v) => v / fine); p = p.crop(...b); if (fine === 2) s = 3; }
   p.save(`${dir}${name}.png`, s, opaque); names.push(name);
 };
 const scene = () => new Px(W, H);
@@ -489,13 +492,13 @@ for (const [k, d] of Object.entries(city.icons(face))) save(`icon_${k}`, ic(d), 
 // country and world
 const twoFrames = (name, draw) => { for (const f of [0, 1]) save(`${name}_${f}`, draw(f)); };
 const group = (prefix, draws) => { for (const [k, d] of Object.entries(draws)) save(`${prefix}_${k}`, d()); };
-save('land', planet.land(), S, true); save('space', planet.space(), S, true); save('planet', planet.planet());
-group('place', planet.countryPlaces); group('place', planet.worldPlaces); group('item', planet.countryThings(face)); group('item', planet.worldThings(face));
-twoFrames('boats', planet.boats); twoFrames('lights', planet.cityLights);
-for (const id of ['country', 'farmbelt', 'capital']) save(`thumb_${id}`, planet.countryThumb(id).crop(0, 78, W, 100), 2, true);
+save('land', country.land(), S, true); save('space', planet.space(), S, true); save('planet', planet.planet());
+group('place', country.places); group('place', planet.worldPlaces); group('item', country.things(face)); group('item', planet.worldThings(face));
+twoFrames('boats', country.boats); twoFrames('lights', planet.cityLights);
+for (const id of ['country', 'farmbelt', 'capital']) save(`thumb_${id}`, country.thumb(id), 1, true);
 for (const id of ['world', 'seas', 'orbit']) save(`thumb_${id}`, planet.worldThumb(id).crop(0, 72, W, 100), 2, true);
 ['gym', 'drop', 'youtube', 'pod', 'smma', 'trading', 'aiaa', 'course', 'saas', 'circle'].forEach((k, i) => {
-  for (const t of [0, 1]) { save(`industry_${i}_${t}`, planet.industry(i, t)); save(`empire_${i}_${t}`, planet.empire(i, t)); }
+  for (const t of [0, 1]) { save(`industry_${i}_${t}`, country.industry(i, t)); save(`empire_${i}_${t}`, planet.empire(i, t)); }
   save(`icon_n_${k}`, planet.industryIcon(i), 8); save(`icon_w_${k}`, planet.empireIcon(i), 8);
 });
 for (const [k, p] of Object.entries(planet.icons(face))) save(`icon_${k}`, p, 8);
